@@ -25,7 +25,7 @@ De retour de 2046, nous avons ouvert le musée des réussites de l'humanité de 
 ## Sommaire des défis
 
 - [Défi AXOPEN · Débranchez le serveur !](#défi-axopen--débranchez-le-serveur-)
-- [Défi CESI Arras · Mascotte](#défi-cesi-arras--mascotte)
+- [Défi CESI — Mascotte (CESI Arras)](#défi-cesi--mascotte-cesi-arras)
 - [Défi CGI · All in sur l'expérience utilisateur](#défi-cgi--all-in-sur-lexpérience-utilisateur)
 - [Défi Capgemini · Casse‑site](#défi-capgemini--casse-site)
 - [Défi CESI Saint‑Nazaire · Bug dans la matrice](#défi-cesi-saint-nazaire--bug-dans-la-matrice) (à lire **après** l'évaluation)
@@ -126,7 +126,7 @@ flowchart LR
 
 ---
 
-## Défi CESI Arras · Mascotte
+## Défi CESI — Mascotte (CESI Arras)
 
 **Concept.** Flopy est une disquette 3,5 pouces, mascotte officielle du musée, avec des gants à six doigts. Il flotte à côté du visiteur, le suit partout, cligne des yeux, réagit quand on le frappe (il perd un doigt, puis le retrouve) et commente la visite avec un humour pince‑sans‑rire. Il est entièrement original (modèle 3D fait par nos soins) et ses répliques sont toutes en français, dans `src/flopy.txt`.
 
