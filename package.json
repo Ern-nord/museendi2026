@@ -5,8 +5,7 @@
   "description": "Musée des Réussites de l'Humanité 2046 : musée 3D satirique, avec une salle pair-à-pair (manette téléphone en WebRTC).",
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "build:test": "node build.mjs --test"
+    "build": "node build.mjs"
   },
   "dependencies": {
     "peerjs": "1.5.4",

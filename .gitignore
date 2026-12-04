@@ -4,3 +4,4 @@ dist/
 src/.main.js
 *.log
 .DS_Store
+test/
