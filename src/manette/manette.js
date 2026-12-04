@@ -70,16 +70,26 @@ import { Peer } from 'peerjs';
     if (!d || typeof d.t !== 'string') return;
     if (d.t === 'welcome') {
       S.color = d.color; document.documentElement.style.setProperty('--me', d.color);
-      $('#connect').hidden = true; $('#app').hidden = false; pill('En direct', 'ok'); vib(30); wake();
+      $('#connect').hidden = true; $('#app').hidden = false; pill('En direct', 'ok'); vib(30); wake(); playState('wait');
     } else if (d.t === 'deny') { S.denied = true; fail('Connexion refusée', d.reason || 'La télé a refusé la connexion.'); try { S.conn.close(); } catch (e) { } }
     else if (d.t === 'ping') send({ t: 'pong', ts: d.ts });
     else if (d.t === 'state') {
       $('#score').textContent = d.score; $('#best').textContent = d.best; if (d.rtt != null) $('#rtt').textContent = d.rtt + ' ms';
-      $('#status').textContent = !d.playing ? 'Appuyez sur ▶ pour jouer' : d.alive ? `${d.players} joueur${d.players > 1 ? 's' : ''} en piste` : 'Appuyez sur une flèche pour revenir';
-    } else if (d.t === 'buzz') vib(d.ms || 30);
-    else if (d.t === 'over') { vib([80, 60, 160]); $('#status').textContent = `Connexion perdue… score ${d.score}. Touchez une flèche !`; $('#best').textContent = d.best; }
-    else if (d.t === 'ack' && d.what === 'photo') { $('#photoNote').textContent = d.ok ? 'Photo accrochée dans la Galerie P2P. Allez la voir !' : (d.reason || 'Photo refusée.'); $('#sendPhoto').disabled = !S.file; }
+      if (d.out) playState('out'); else if (d.alive) playState('alive', d.players); else playState('dead');
+    } else if (d.t === 'joined') { playState('alive'); vib(30); }
+    else if (d.t === 'out') { playState('idle'); vib([60, 50, 60]); $('#best').textContent = d.best; }
+    else if (d.t === 'buzz') vib(d.ms || 30);
+    else if (d.t === 'over') { vib([80, 60, 160]); playState('dead'); $('#status').textContent = `Perdu ! Score : ${d.score}. Touchez une flèche pour revenir.`; $('#best').textContent = d.best; }
+    else if (d.t === 'ack' && d.what === 'photo') { $('#photoNote').textContent = d.ok ? 'Photo accrochée dans la Galerie P2P (salle 2, mur de droite). Allez la voir !' : (d.reason || 'Photo refusée.'); $('#sendPhoto').disabled = !S.file; $('#sendPhoto').textContent = d.ok ? 'Envoyer encore' : 'Réessayer'; if (d.ok) vib([30, 40, 30]); }
   }
+  function playState(st, n) {
+    const b = $('#play');
+    if (st === 'alive') { b.hidden = true; $('#status').textContent = n > 1 ? `Vous jouez ! ${n} serpents en piste.` : 'Vous jouez ! Regardez la télé.'; }
+    else if (st === 'dead') { b.hidden = false; b.textContent = 'REVENIR'; if (!/Perdu/.test($('#status').textContent)) $('#status').textContent = 'Perdu ! Touchez REVENIR ou une flèche.'; }
+    else if (st === 'idle') { b.hidden = false; b.textContent = 'JOUER'; $('#status').textContent = 'Vous êtes sorti du jeu après 10 secondes sans toucher l\'écran. Touchez JOUER pour revenir.'; }
+    else { b.hidden = false; b.textContent = 'JOUER'; $('#status').textContent = 'Touchez JOUER pour entrer dans la partie'; }
+  }
+  $('#play').addEventListener('click', () => { send({ t: 'start' }); vib(20); });
   function vib(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } }
   async function wake() { try { if ('wakeLock' in navigator) S.wake = await navigator.wakeLock.request('screen'); } catch (e) { } }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.conn && S.conn.open) wake(); });
@@ -114,12 +124,13 @@ import { Peer } from 'peerjs';
       const bmp = await createImageBitmap(f); const s = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
       const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
       const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .82)); S.file = blob;
-      const pk = $('.pick'); pk.querySelector('img')?.remove(); const img = new Image(); img.src = URL.createObjectURL(blob); pk.prepend(img);
-      $('#pickTxt').textContent = `${c.width}×${c.height} · ${fmt(blob.size)}`; $('#sendPhoto').disabled = false;
+      const img = $('#prev'); if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(blob); img.hidden = false; $('.pick').classList.add('has');
+      $('#pickTxt').textContent = 'Changer de photo'; $('#pdim').textContent = `${c.width} × ${c.height}`; $('#psize').textContent = fmt(blob.size); $('#pinfo').hidden = false;
+      $('#sendPhoto').disabled = false; $('#sendPhoto').textContent = 'Envoyer à la Galerie'; $('#photoNote').textContent = 'Photo prête. Touchez « Envoyer à la Galerie ».';
     } catch (er) { $('#photoNote').textContent = 'Impossible de lire cette image.'; }
   });
   $('#sendPhoto').addEventListener('click', async () => {
-    if (!S.file) return; $('#sendPhoto').disabled = true; $('#photoNote').textContent = 'Envoi en pair-à-pair…';
+    if (!S.file) return; $('#sendPhoto').disabled = true; $('#sendPhoto').textContent = 'Envoi en cours…'; $('#photoNote').textContent = `Envoi de ${fmt(S.file.size)} directement à la télé…`;
     const buf = await S.file.arrayBuffer(); send({ t: 'photo', mime: 'image/jpeg', data: buf }); vib(25);
   });
   $('#retry').addEventListener('click', () => connect());

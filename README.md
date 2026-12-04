@@ -3,12 +3,12 @@
 Un musée 3D satirique, « entièrement généré par IA », à visiter dans le navigateur. On y trouve quatre salles :
 
 - **Salle 1 · Histoire de l'IA** : la cage GPT‑3.5, l'autel Will Smith et le monolithe de Clawd.
-- **Salle 2 · Communication du Futur** : du QR code en pierre au **pair‑à‑pair**. Votre téléphone y devient une manette de Snake.
+- **Salle 2 · Communication du Futur** : du QR code en pierre (qui mène à la page des créateurs) au **pair‑à‑pair**. Votre téléphone y devient une manette de Snake.
 - **Salle 3 · Les Pires Inventions de l'Humanité**, choisies par une IA qui ne comprend pas pourquoi on les a inventées :
   - la bombe atomique et sa valise nucléaire, fermée à clé (la clé est cachée dans le réacteur) ;
   - un paquet de cigarettes ;
   - une vieille affiche de League of Legends dont un coin se décolle ;
-  - le casino : une roulette, où chaque bonus gagné disparaît de la roue, et une course de chevaux‑IA.
+  - le jeu d'argent : une roulette, où chaque bonus gagné disparaît de la roue, et une course entre modèles d'IA.
 - **Le Cœur du Réacteur** : on y entre par injection de prompt, on y détruit le musée, puis on appuie sur `rm -rf /`.
 
 Flopy, la disquette mascotte à six doigts, vous suit partout et commente ce que vous voyez.
@@ -130,17 +130,20 @@ Le téléphone doit pouvoir joindre la page, et WebRTC demande HTTPS hors de `lo
 | ZQSD / WASD | Se déplacer |
 | Souris | Regarder |
 | E / clic | Interagir |
-| Espace | Sauter (double saut une fois gagné au casino) |
-| C | Dash (une fois gagné au casino) |
-| F | Éditeur des répliques de Flopy |
-| P | Paramètres, dont la fréquence de parole de Flopy |
+| Espace | Sauter (double saut une fois gagné à la roulette) |
+| C | Dash (une fois gagné à la roulette) |
+| Échap | Paramètres, dont la fréquence de parole de Flopy |
 | H | Aide |
 
 Sur la télé, les flèches du clavier permettent aussi de jouer sans téléphone.
 
 ### Modifier les répliques de Flopy
 
-Toutes les phrases de Flopy sont dans `src/flopy.txt`, au format `clé = texte`. Quand une clé est répétée, Flopy choisit une des versions au hasard. Dans le musée, la touche **F** ouvre un éditeur, et vous pouvez aussi glisser un fichier `.txt` sur la page.
+Toutes les phrases de Flopy sont dans `src/flopy.txt`, au format `clé = texte`. Quand une clé est répétée, Flopy choisit une des versions au hasard. Après une modification, reconstruisez et republiez le site.
+
+### Page des créateurs
+
+Le QR code de la stèle (salle 2) mène à `/createurs/`. La photo se place dans `public/createurs/photo.jpg` et les noms se changent dans `public/createurs/index.html`.
 
 ---
 
@@ -151,9 +154,9 @@ public/            fichiers statiques copiés tels quels (index.html, médias ;
                    l'affiche de la salle 3 se place dans public/media/poster-lol.jpg)
 src/p1_core.js     moteur : rendu Three.js, sons, destruction, particules
 src/p2_world.js    salles, murs, extérieur, personnages
-src/p3_rooms.js    salle 1, coin casino, réacteur
+src/p3_rooms.js    hall, salle 1, salle 3 (décor), réacteur
 src/p4_game.js     joueur, Flopy, interactions, boucle de jeu
-src/p5_casino.js   roulette, course de chevaux‑IA, bonus
+src/p5_casino.js   roulette, course à l'IA, bonus
 src/p6_head.js     arsenal et armes
 src/p6_fx.js       explosions, finale
 src/p7_comm.js     salle 2 : télé P2P (hôte PeerJS), Snake, stands

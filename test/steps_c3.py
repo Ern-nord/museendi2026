@@ -1,0 +1,23 @@
+pg.click('#btnStart')
+pg.wait_for_function('!window.__dbg.getCine()', timeout=400000)
+def tp(x, z, yaw=0, pitch=0, wait=1800, name=None):
+    pg.evaluate(f'(()=>{{const d=window.__dbg; d.P.pos.set({x},1.7,{z}); d.P.yaw={yaw}; d.P.pitch={pitch};}})()')
+    pg.wait_for_timeout(wait)
+    if name: pg.screenshot(path=f'{OUT}/{name}.png')
+# inactivité
+r = pg.evaluate("(()=>{const d=window.__dbg; const s=d.snJoin(d.snKeyboard()); const k=d.SN.snakes.get('clavier'); const a=[k.out, d.SN.state]; k.last=d.SN.t-11; return a;})()")
+pg.wait_for_timeout(1500)
+r2 = pg.evaluate("(()=>{const d=window.__dbg; return [d.SN.snakes.has('clavier'), d.SN.state];})()")
+print('inactivité avant/après :', r, r2)
+tp(-4.0, -52.2, 1.5708, 0.1, 1200, None)
+pg.evaluate("window.__dbg.spinRoulette(window.__dbg.BETS[4]); 0"); pg.wait_for_timeout(5000); pg.screenshot(path=f'{OUT}/d01_rou_spin.png')
+pg.wait_for_function('!window.__dbg.getCine()', timeout=900000)
+pg.evaluate("(()=>{const d=window.__dbg; d.RACE.sel=0; d.RACE.amt=1; d.runRace();})()"); pg.wait_for_timeout(9000); pg.screenshot(path=f'{OUT}/d02_race.png')
+pg.wait_for_function('!window.__dbg.getCine()', timeout=900000)
+pg.wait_for_timeout(1000)
+tp(0, -80, 0, 0, 800)
+pg.evaluate('window.__dbg.finale(); 0')
+for i in range(6):
+    pg.wait_for_timeout(18000 if i == 0 else 9000); pg.screenshot(path=f'{OUT}/d1{i}_fin.png')
+pg.wait_for_function("document.querySelector('#roll') && !document.querySelector('#roll').hidden", timeout=900000)
+pg.wait_for_timeout(3000); pg.screenshot(path=f'{OUT}/d20_credits.png')

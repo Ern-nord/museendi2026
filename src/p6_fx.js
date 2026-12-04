@@ -144,24 +144,28 @@ async function finale() {
   logLine('rm: propagation de la réaction en chaîne vers /musee/*', 'hot');
   showBanner('Réaction en chaîne', 'LE MUSÉE CÈDE', 'Salle par salle, à 60 km/h.', '#ff8a2a');
   const all = destr.filter(d => d.alive).sort((a, b) => a.box.getCenter(V3()).z - b.box.getCenter(V3()).z);
-  let wi = 0; const Z0 = -108, Z1 = 30; const cpos = camera.position.clone();
+  let wi = 0; const Z0 = -108, Z1 = 30;
+  // vue large et fixe sur tout le musée, depuis l'extérieur : on voit la vague le traverser d'un bout à l'autre
+  const cA = V3(68, 28, -54), cB = V3(70, 32, -30); camera.position.copy(cA); _dummy.position.copy(cA); _dummy.lookAt(0, 2, -44); camera.quaternion.copy(_dummy.quaternion);
+  flash('#ffd0a0', .5, .6);
   await animate(9, (k) => {
-    const wz = lerp(Z0, Z1, k);
+    const wz = lerp(Z0, Z1, k); FIN.wk = k;
     while (wi < all.length && all[wi].box.getCenter(_mid).z < wz) {
       const d = all[wi++]; if (!d.alive) continue; const c = d.box.getCenter(V3());
       breakD(d, V3(c.x + rand(-1, 1), c.y - 1.6, wz - 3.5), rand(10, 22));
-      if (wi % 8 === 0) puff({ x: c.x, y: c.y, z: c.z, size: rand(2, 4), grow: 1.3, life: .6, color: pick([0xff9a3a, 0xff5a1a]), color2: 0x301008 });
       if (wi % 3 === 0) logLine(`rm: suppression de '/musee/${d.room}/${d.name}'`);
       if (wi % 28 === 0) sfx.boom(rand(.6, 1.3));
     }
     if (EX.halo && wz > -24) { EX.halo.visible = false; EX.beam.visible = false; }
-    FIN.acc = (FIN.acc || 0) + dtLast * 30;
-    while (FIN.acc >= 1) { FIN.acc--; const side = Math.random() < .5 ? -1 : 1; puff({ x: side * rand(4, 13), y: rand(0, 9), z: wz + rand(-1, 1), vy: rand(1, 4), vz: rand(2, 6), size: rand(1.4, 2.8), grow: 1.1, life: .65, color: pick([0xff9a3a, 0xff5a1a, 0xffd27a]), color2: 0x301008, drag: 1, opacity: .55 }); if (Math.random() < .5) puff({ x: rand(-13, 13), y: rand(1, 8), z: wz - rand(1, 4), vy: rand(1, 3), size: rand(2, 3.5), grow: 1.5, life: 1.6, color: 0x2a2422, add: false, tex: smokeTex, opacity: .55, drag: .8 }); }
-    if (Math.random() < .08) flashLight(V3(rand(-8, 8), 4, wz - 2), 500, 0xff7a2a);
-    const cz = wz - 11 + Math.sin(k * 6) * .6, cx = Math.sin(k * 3.2) * 1.4, cy = 3.6 + Math.sin(k * 5) * .4;
-    camera.position.set(lerp(cpos.x, cx, Math.min(1, k * 6)), lerp(cpos.y, cy, Math.min(1, k * 6)), lerp(cpos.z, cz, Math.min(1, k * 6)));
-    _dummy.position.copy(camera.position); _dummy.lookAt(0, 3, wz + 6); camera.quaternion.slerp(_dummy.quaternion, Math.min(1, .08 + k * 4));
-    addShake(.45);
+    FIN.acc = (FIN.acc || 0) + dtLast * 40;
+    while (FIN.acc >= 1) {
+      FIN.acc--;
+      puff({ x: rand(-12, 12), y: rand(6, 12), z: wz + rand(-3, 3), vx: rand(-2, 2), vy: rand(5, 10), vz: rand(-1, 3), size: rand(5, 9), grow: 1.2, life: rand(1, 1.6), color: pick([0xff9a3a, 0xff5a1a, 0xffd060]), color2: 0x3a1a10 });
+      if (Math.random() < .35) puff({ x: rand(-10, 10), y: rand(10, 16), z: wz - rand(2, 10), vy: rand(2, 4), size: rand(6, 9), grow: .8, life: rand(2.5, 3.5), color: 0x4a3a36, color2: 0x1a1414, add: false, opacity: .8, drag: .6 });
+    }
+    if (Math.random() < .2) flashLight(V3(rand(-8, 8), 10, wz), 2200, 0xff7a2a);
+    camera.position.lerpVectors(cA, cB, easeInOut(k)); _dummy.position.copy(camera.position); _dummy.lookAt(0, 2, lerp(-44, -34, easeInOut(k))); camera.quaternion.slerp(_dummy.quaternion, .1);
+    addShake(.12);
   }, linear);
   destr.filter(d => d.alive).forEach(d => breakD(d, d.box.getCenter(V3()).add(V3(0, -1.5, 0)), 16));
   // 4. l'Australie part en fumée
@@ -203,7 +207,7 @@ async function showEnd() {
     'Australie ................. LIBÉRÉE',
     `Espérance de vie .......... ${INV.life} ans`,
     `Bombe atomique ............ ${NUKE.done ? 'testée (conforme à la notice)' : 'jamais utilisée, comme prévu'}`,
-    `Droit au « Q█████beh » .... ${INV.quoi ? 'intact' : 'perdu à jamais'}`,
+    `Droit au « Quoicoubeh » ... ${INV.quoi ? 'intact' : 'perdu à jamais'}`,
   ];
   for (const l of L) { await termType(out, censor(l) + '\n', 75); await rsleep(.22); }
   const roll = $('#roll'); roll.hidden = false;

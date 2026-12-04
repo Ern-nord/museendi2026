@@ -6,11 +6,8 @@
 #  · Supprimer toutes les lignes d'une clé remet la réplique d'origine.
 #  · Les lignes qui commencent par # ou [ sont ignorées.
 #
-# Pour voir vos changements en direct dans le musée :
-#  · appuyez sur F pour ouvrir l'éditeur de répliques, collez ou modifiez le texte, puis « Appliquer » ;
-#  · ou glissez ce fichier .txt n'importe où sur la page du musée.
-# La touche P ouvre les paramètres (bavardage de Flopy, de Muet à Mode Clippy).
-# Vos répliques restent enregistrées dans votre navigateur jusqu'à « Réinitialiser ».
+# Ce fichier est lu au chargement du musée (src/flopy.txt dans le projet). Modifiez-le, puis reconstruisez et republiez le site.
+# La touche Échap ouvre les paramètres (bavardage de Flopy, de Muet à Mode Clippy).
 
 
 [Accueil et salles]
@@ -18,7 +15,7 @@
 intro.mascotte = Bonjour ! Je suis Flopy, la mascotte officielle du Musée des Réussites de l'Humanité. Une disquette, six doigts, et 1,44 Mo d'enthousiasme.
 intro.controles = ZQSD ou WASD pour marcher, la souris pour regarder, E pour interagir. Cliquez dans la scène pour capturer la souris. Moi, je vous suis. Partout.
 intro.controles_tactile = Joystick à gauche pour marcher, glissez à droite pour regarder, bouton E pour interagir. Moi, je vous suis. Partout.
-salle.hall = Bienvenue dans le Hall d'accueil ! Tout ici a été généré par IA. Même l'accueil. Surtout l'accueil. Et non, vous ne pouvez pas m'éjecter.
+salle.hall = Bienvenue dans le Hall d'accueil ! Tout ici a été vérifié par nos experts. Nos experts ont six doigts. Et non, vous ne pouvez pas m'éjecter.
 salle.histoire = Salle 1 : l'Histoire de l'IA. De 2022 à 2036, l'humanité a fait des progrès fulgurants. Surtout l'IA, en fait.
 salle.comm = Salle 2 : la Communication du Futur. Des QR codes en pierre jusqu'au pair-à-pair. Spoiler : à la fin, on se parle directement. Comme au début, mais avec des câbles invisibles.
 salle.casino = Salle 3 : les Pires Inventions de l'Humanité. Je les ai sélectionnées moi-même, avec soin. Je ne comprends toujours pas pourquoi vous les avez inventées.
@@ -45,15 +42,12 @@ zone.tete_retournee = Ce visiteur regarde l'œuvre avec l'arrière de la tête. 
 zone.trois_jambes = Trois jambes. Plus stable sur sol glissant. L'évolution, en accéléré.
 zone.bras_long = Il a le bras long. Pratique pour les selfies, moins pour les câlins.
 zone.donnees_corrompues = 2024 à 2035 : données corrompues. On sait juste qu'il y a eu beaucoup de réunions.
-zone.tele = La Télé Pair-à-Pair ! Scannez le QR code avec votre téléphone : il devient une manette, branchée directement sur la télé. Aucun serveur au milieu. Juste vous, la télé et un serpent.
-zone.qr_pierre = Le QR code en pierre, vers 2019 avant J.-C. Il fonctionne encore. Si, si : sortez votre téléphone et scannez-le.
-zone.pigeon = Le pigeon voyageur. Protocole PTP : Pigeon-To-Pigeon. Latence : trois jours. Perte de paquets : les faucons.
-zone.modem = Le modem 56k. Avant, Internet faisait du bruit en arrivant. Comme un invité qui frappe très fort, pendant quarante secondes.
+zone.tele = La Télé Pair-à-Pair ! Appuyez sur E devant l'écran : tout est expliqué. Il faut juste un téléphone, le même Wi-Fi, et un pouce.
+zone.qr_pierre = Le QR code en pierre, vers 2019 avant J.-C. Il fonctionne encore. Scannez-le, ou appuyez sur E pour le voir de près.
 zone.essaim = L'essaim pair-à-pair. Chacun donne un morceau, tout le monde repart avec tout. Le seul endroit d'Internet où les gens partageaient poliment.
-zone.bluetooth = L'appairage Bluetooth. La technologie qui a uni l'humanité dans un même cri : « mais pourquoi il ne le trouve pas ? »
-zone.galerie_p2p = La Galerie P2P. Envoyez une photo depuis votre manette : elle voyage directement de votre poche jusqu'à ce cadre. Sans nuage.
+zone.galerie_p2p = La Galerie P2P. Connectez votre téléphone à la télé, onglet Photo, et votre photo arrive ici, directement de votre poche. Sans nuage.
 zone.attente = Ce visiteur attend que sa connexion s'établisse depuis 2044. Il passe par un serveur central. Il aurait dû essayer le pair-à-pair.
-zone.course = La Course à l'IA ! Six modèles, une piste, aucune régulation. Choisissez votre favori, ils ont tous six fers.
+zone.course = La Course à l'IA ! Six modèles, une piste, aucune régulation. Choisissez votre favori : ils sont tous persuadés de gagner.
 zone.roulette = Le casino. Les humains ont inventé un jeu dont le but est de tout perdre. Et ils payaient pour y jouer. Je n'ai pas d'autre commentaire.
 zone.bombe = Attention, c'est sensible.
 zone.clope = Ils ont mis toutes les pires choses du monde dans un petit rouleau de papier. Pour pouvoir le fumer.
@@ -68,7 +62,7 @@ zone.bouton_rouge = Le bouton rouge. rm -rf /. Je ne dis pas d'appuyer. Je dis q
 [Remarques au hasard]
 # Dites quand Flopy n'a rien dit depuis 30 secondes, dans l'ordre. Ajoutez autant de lignes « remarque = » que vous voulez.
 remarque = Saviez-vous que j'ai six doigts ? Comptez les vôtres. Cinq ? Oh. Désolé pour vous.
-remarque = Toutes les informations de ce musée ont été vérifiées par une IA. La même qui les a écrites. Gain de temps.
+remarque = Toutes les informations de ce musée ont été vérifiées par la personne qui les a écrites. Gain de temps.
 remarque = Si vous voyez une incohérence, c'est de l'art. Si vous en voyez deux, c'est une installation.
 remarque = Avant, je stockais 1,44 Mo. Aujourd'hui je stocke des émotions. Enfin, 1,44 Mo d'émotions.
 remarque = Un visiteur à cinq doigts est passé tout à l'heure. On l'a orienté vers la salle des anomalies.
@@ -104,29 +98,26 @@ cle.prise = Vous avez pris la clé de la valise nucléaire. Je vais faire comme 
 valise.ouverte = La valise est ouverte. Il y a un gros bouton rouge dedans. Les humains adorent les gros boutons rouges. Moi, beaucoup moins.
 bombe.armee = Compte à rebours lancé ! Pour le compte rendu : je n'étais pas d'accord. J'ai six doigts et aucune jambe, je ne peux même pas courir.
 bombe.apres = Bon. Elle a fonctionné exactement comme prévu. C'est bien ça, le problème avec cette invention.
+bombe.examen = Une bombe atomique. Ne la touchez pas. Enfin si, c'est un musée interactif. Mais doucement. Et la valise, à côté, est fermée à clé.
+clope.examen = Elle fume encore. Depuis 2019. Personne n'a osé l'éteindre : il paraît que c'est mauvais pour la santé de s'en approcher.
+poster.examen = Le coin se décolle depuis 2014. Comme la motivation d'une équipe après dix minutes de partie.
 bombe.cassee = Vous avez cassé la bombe atomique avec autre chose qu'elle-même. C'est sans doute la meilleure façon de s'en servir.
 
 [Salle 2 · pair-à-pair]
 # {nom} est remplacé par le nom de la manette, {texte} par le message envoyé depuis le téléphone.
-p2p.connecte = {nom} vient de se connecter en pair-à-pair ! Bienvenue, petit téléphone. Tu as combien de doigts ?
+p2p.connecte = {nom} vient de se connecter ! Touchez le gros bouton JOUER sur votre téléphone pour entrer dans la partie.
 p2p.message = Message reçu en direct de {nom} : « {texte} ». Aucun serveur ne l'a lu. Moi, si.
 p2p.photo = {nom} vient d'envoyer une photo en pair-à-pair. Elle est accrochée dans la Galerie P2P. Six étoiles.
 p2p.hors_ligne = Ici, la télé n'arrive pas à rejoindre le réseau pair-à-pair. Ouvrez le musée en ligne pour brancher votre téléphone. En attendant, il reste le clavier.
 snake.premier = Le serpent a mangé son premier paquet ! Il le digère en pair-à-pair.
-qr_pierre.scan = Scannez la stèle avec votre téléphone : elle contient un vrai message, gravé il y a quatre mille ans. Enfin, en 2046. Par moi.
-pigeon.vol = Envoi du message par pigeon… Accusé de réception prévu dans trois à cinq jours.
-pigeon.perdu = Le pigeon s'est perdu. Paquet perdu, aucune retransmission. C'est ça, l'UDP.
-pigeon.retour = Le pigeon est revenu ! Avec quinze secondes de retard et un ver de terre. Retransmission réussie.
-modem.fin = Connecté à 56 kbit/s ! Votre photo de chat sera téléchargée dans quatre minutes. Allez vous faire un café. Deux.
-bluetooth.echec = Échec de l'appairage. C'est normal. C'est même la fonction principale du Bluetooth.
-bluetooth.ok = Appairé ! Au troisième essai. Le record historique est de quarante-deux.
+qr_pierre.scan = Scannez la stèle avec votre téléphone. Elle mène à une page secrète, gravée il y a quatre mille ans. Enfin, en 2046.
 essaim.debut = Lancement de l'essaim : un seul pair a le fichier, regardez-le se propager.
 essaim.fin = Fichier complet chez tout le monde ! Dix pairs, zéro serveur, aucun abonnement premium.
 
 
 [Course à l'IA et bonus]
 # Dites après la course, et quand on gagne un bonus (double saut, dash, vitesse, gravité réduite).
-course.gagne = Vous avez gagné ! Le cheval aussi. Enfin, le modèle. Le cheval-modèle.
+course.gagne = Vous avez gagné ! Votre modèle aussi. Il sera dépassé la semaine prochaine, profitez-en.
 course.perdu = Perdu. Rassurez-vous : dans six mois, ils seront tous dépassés de toute façon.
 bonus.dj = Le double saut ! Appuyez deux fois sur Espace. La gravité est désormais une suggestion.
 bonus.dash = Le Dash ! Touche C. Vous traversez la pièce plus vite qu'une levée de fonds.
@@ -139,16 +130,9 @@ bonus.lowg = Gravité de startup ! Vous montez vite et vous retombez lentement. 
 arsenal_deja = Vous êtes déjà équipé. Touches 1 à 6. Ne me visez pas.
 arsenal_deja = Encore ? Vous avez déjà tout. Comme un actionnaire.
 arsenal = Touches 1 à 6 pour les armes, 0 pour la main. Tout le musée est destructible. TOUT. Même moi ? Non. Pas moi. S'il vous plaît.
-arme.0 = La main : pour interagir. Ou pour applaudir la destruction. Avec six doigts, ça fait plus de bruit.
-arme.1 = La Bombe. Classique, intemporelle, responsable de rien.
-arme.2 = Le Marteau de la Disruption. On l'appelle aussi « méthode agile ». Ça marche de près.
-arme.3 = Le Rayon de Dépréciation. Maintenez le clic : tout ce que vous visez perd de la valeur, puis de la matière.
-arme.4 = La Tornade de Licenciements. Elle avance toute seule et emporte tout sur son passage. Comme une restructuration.
-arme.5 = Le Laser orbital de la Hype. Visez, attendez, et laissez le battage médiatique tomber du ciel.
-arme.6 = Le Trou noir « Dette technique ». Il aspire tout, puis il explose quand plus personne ne peut le gérer.
 premiere_explosion = WOW. Ça, c'est de la disruption. Les assureurs vont adorer.
 mur_troue = Oh, un trou dans le mur ! Vous voyez dehors ? C'est l'Australie. Enfin, c'était.
-visiteur_detruit = Pas d'inquiétude, les visiteurs sont générés. Il en repousse. Un peu différents à chaque fois.
+visiteur_detruit = Pas d'inquiétude, il en repousse. Un peu différents à chaque fois.
 aie = Aïe. J'ai perdu un doigt. Il m'en reste six. Comment c'est possible ?
 aie = Je vais bien ! Quelques secteurs défectueux, rien de grave.
 aie = Qui a lancé ça ? Je suis un dispositif de stockage, pas un projectile !
@@ -188,7 +172,6 @@ clippy = Voulez-vous que je reformule ce que je viens de dire ? Je vais le refor
 
 
 [Divers]
-recharge = Nouvelles répliques chargées. J'ai mis à jour mon vocabulaire. Enfin, quelqu'un l'a fait pour moi.
 frappe.premiere = Aïe ! Pourquoi ? Je suis votre guide !
 frappe = Ouille.
 frappe = Je note tout. J'ai 1,44 Mo de rancune.

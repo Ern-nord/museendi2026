@@ -125,12 +125,10 @@ function buildWeaponBar() {
   const w = $('#weapons'); w.innerHTML = '';
   WEAP.forEach((x, i) => { const b = document.createElement('button'); b.type = 'button'; b.title = x.name; b.innerHTML = `<i>${i}</i><svg viewBox="0 0 32 32" aria-hidden="true">${x.svg}</svg>`; const s = document.createElement('small'); s.textContent = x.short; b.append(s); b.onclick = e => { e.stopPropagation(); setSlot(i); }; w.append(b); });
 }
-let tipped = new Set();
 function setSlot(i) {
   if (i === ARM.slot && VM.cur) return;
   ARM.slot = i; document.querySelectorAll('#weapons button').forEach((b, k) => b.classList.toggle('sel', k === i)); sfx.click();
   vmSwap(i);
-  if (!tipped.has(i) && i > 0) { tipped.add(i); floppySay(T('arme.' + i), { prio: true }); }
 }
 
 /* ---------- arme en main (rendue par-dessus la scène) ---------- */

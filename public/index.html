@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: un musée solennel, écrit par une IA qui se trompe avec un aplomb total
+/* VOICE: un musée solennel qui se trompe avec un aplomb total
    IDEA: un vrai musée en 3D qu'on visite, puis qu'on démolit pièce par pièce
    PICTURE: la scène 3D plein écran ; tout le reste est un HUD de musée futuriste
    COLOUR and TYPE: encre nocturne, ivoire de musée, argile Clawd, néon casino, jaune danger ; Unbounded, Inter, JetBrains Mono
@@ -26,9 +26,9 @@ input{font:inherit}
 <body>
 
 <style>
-#start{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 115%,#4a1838 0%,#160b22 48%,#07060b 100%);overflow:auto;transition:opacity 1.4s ease}
+#start{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow-x:hidden;scrollbar-gutter:stable;background:radial-gradient(120% 90% at 50% 115%,#4a1838 0%,#160b22 48%,#07060b 100%);overflow:auto;transition:opacity 1.4s ease}
 #start.gone{opacity:0;pointer-events:none}
-#start::before{content:"";position:absolute;inset:-50%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");opacity:.13;animation:grain .9s steps(5) infinite;pointer-events:none}
+#start::before{content:"";position:fixed;inset:-50%;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");opacity:.13;animation:grain .9s steps(5) infinite;pointer-events:none}
 @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(1%,3%)}}
 .st{position:relative;width:min(1080px,90vw);display:grid;gap:18px;padding:40px 0}
 .st-year{font:900 clamp(96px,23vw,280px)/.78 Unbounded,sans-serif;color:transparent;-webkit-text-stroke:2px rgba(244,239,230,.22);letter-spacing:-.05em;margin-left:-.05em}
@@ -46,7 +46,7 @@ input{font:inherit}
   <div class="st">
     <div class="st-year" aria-hidden="true">2046</div>
     <h1>Musée des Réussites de l'<em>Humanité</em></h1>
-    <p class="st-sub">Généré à 100 % par IA. Vérifié à 0 %. Tous les visiteurs ont six doigts, et c'est parfaitement normal.</p>
+    <p class="st-sub">Une visite guidée des plus grandes réussites de l'humanité, vues depuis 2046. Tous les visiteurs ont six doigts, et c'est parfaitement normal.</p>
     <div id="stlog">Initialisation du musée…</div>
     <button id="btnStart" disabled>Chargement…</button>
     <p class="st-hint">Casque conseillé · ZQSD ou WASD pour marcher · souris pour regarder · E ou clic pour interagir · H pour l'aide</p>
@@ -249,7 +249,7 @@ body.alarm #vign{animation:alarm .7s infinite}
 .tstat{margin-left:auto;font-style:normal;font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
 .tstat.lock{color:#ff5a5a;animation:blinkst 1.2s infinite}.tstat.scan{color:#ffd400}.tstat.emo{color:#ff7ad1}.tstat.open{color:#5dff7a;box-shadow:0 0 16px rgba(93,255,122,.5)}
 @keyframes blinkst{50%{opacity:.45}}
-.tlog{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:6px;text-shadow:0 0 6px rgba(80,255,120,.45)}
+.tlog{flex:1;overflow-y:auto;max-height:min(42vh,400px);padding:14px;display:flex;flex-direction:column;gap:6px;text-shadow:0 0 6px rgba(80,255,120,.45)}
 .tl{white-space:pre-wrap;overflow-wrap:anywhere;animation:lin .25s ease both}
 @keyframes lin{from{opacity:0;transform:translateY(4px)}}
 .tl.dim{color:#3fae55}.tl.me{color:#d4ffd9;padding-left:10px;border-left:2px solid #2c8a3c}.tl.no{color:#ff7a7a;text-shadow:0 0 8px rgba(255,60,60,.5)}.tl.ai{color:#ffb3e6;text-shadow:0 0 8px rgba(255,120,210,.5)}.tl.ok{color:#a8ffb4;font-weight:700;font-size:16px}
@@ -386,7 +386,6 @@ body.alarm #vign{animation:alarm .7s infinite}
 .big.gold{background:linear-gradient(180deg,#ffe38a,#c9a040);color:#1c1200;box-shadow:0 8px 0 #6a5010,0 12px 36px rgba(255,200,60,.4);margin-top:8px}
 .flo{width:min(1040px,100%)}
 .flo code{font:13px 'JetBrains Mono',monospace;background:#241d30;padding:2px 6px;border-radius:5px}
-#flTxt{width:100%;height:min(52vh,560px);resize:vertical;background:#0c0a12;color:#e8e2f0;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:14px;font:13px/1.6 'JetBrains Mono',monospace;white-space:pre-wrap;overflow:auto;tab-size:2}
 .flbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .flbar .big{padding:12px 24px;font-size:15px}
 .flbar .sec{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:#211a2e;font-weight:600;font-size:14px;cursor:pointer}
@@ -415,6 +414,19 @@ body.alarm #vign{animation:alarm .7s infinite}
 .dot{flex:none;width:12px;height:12px;border-radius:50%;background:#ffd400;box-shadow:0 0 10px currentColor}
 .dot.online{background:#5dff7a;animation:pulse2 1.6s infinite}.dot.offline{background:#ff4d6d}
 @keyframes pulse2{50%{box-shadow:0 0 0 6px rgba(93,255,122,.15)}}
+.tvsteps{margin:0;padding:0 0 0 0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:10px}
+.tvsteps li{counter-increment:st;position:relative;padding:10px 12px 10px 52px;border-radius:14px;background:rgba(65,240,255,.07);border:1px solid rgba(65,240,255,.25);font-size:15px;line-height:1.4}
+.tvsteps li::before{content:counter(st);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:#41f0ff;color:#06121a;font:900 15px/28px Unbounded,sans-serif;text-align:center}
+.tvmore{margin:0;font-size:13.5px;color:#ffd1f0}
+.tvplayers{display:grid;gap:6px;font-size:14px}.tvplayers>span{font:700 12px 'JetBrains Mono',monospace;color:#8fa6c8}
+#tvPlayers div{display:flex;gap:8px;align-items:center;font-weight:600}#tvPlayers i{flex:none;width:12px;height:12px;border-radius:4px}
+.tvtech{border-radius:12px;background:rgba(0,0,0,.25);padding:8px 12px}.tvtech summary{cursor:pointer;font-weight:700;color:#bfe4ff;padding:4px 0}
+.tvtech[open]{display:flex;flex-direction:column;gap:10px}
+.qrcard{max-width:560px;text-align:center}.qrcard p{margin:0 auto 14px;max-width:44ch}
+.qrbig{display:grid;place-items:center;margin:0 auto 12px;padding:18px;width:min(380px,100%);border-radius:22px;background:#c4beb2;box-shadow:inset 0 0 0 6px #8d877c,0 20px 50px rgba(0,0,0,.45)}
+.qrbig canvas{width:100%;height:auto;image-rendering:pixelated;border-radius:8px}
+.galcard{max-width:640px}.galsteps{margin:0 0 14px;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:15.5px;line-height:1.45}
+.galwhy{margin:0 0 8px;padding:12px 14px;border-radius:12px;background:rgba(65,240,255,.08);border:1px solid rgba(65,240,255,.25);font-size:14.5px}
 .tvdiag{width:100%;height:auto;background:rgba(0,0,0,.25);border-radius:12px}
 .tvdiag .flow{stroke-dasharray:10 8;animation:flow 1s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-36}}
@@ -490,21 +502,6 @@ body.alarm #vign{animation:alarm .7s infinite}
   <button class="x" data-close aria-label="Annuler">×</button>
 </div></div>
 
-<div class="ov" id="ovFlopy" role="dialog" aria-label="Répliques de Flopy"><div class="card flo">
-  <h2>Répliques de Flopy</h2>
-  <p>Une réplique par ligne : <code>clé = texte</code>. Modifiez le texte après le signe =, puis Appliquer (Ctrl+Entrée). Une même clé sur plusieurs lignes = réplique tirée au hasard. Vous pouvez aussi glisser un fichier .txt n'importe où sur la page.</p>
-  <textarea id="flTxt" spellcheck="false" aria-label="Fichier des répliques"></textarea>
-  <div class="flbar">
-    <button class="big" id="flApply" type="button">Appliquer</button>
-    <button class="sec" id="flSay" type="button">Faire dire la ligne sous le curseur</button>
-    <label class="sec" for="flFile">Importer un .txt</label><input type="file" id="flFile" accept=".txt,text/plain" hidden>
-    <button class="sec" id="flCopy" type="button">Copier tout</button>
-    <button class="sec" id="flReset" type="button">Réinitialiser</button>
-  </div>
-  <p id="flStat" class="fine"></p>
-  <button class="x" data-close aria-label="Fermer">×</button>
-</div></div>
-
 <div class="ov" id="ovSet" role="dialog" aria-label="Paramètres"><div class="card set">
   <h2>Paramètres</h2>
   <div class="setrow">
@@ -518,7 +515,7 @@ body.alarm #vign{animation:alarm .7s infinite}
     <input type="range" id="sensR" min="0.4" max="2.5" step="0.05" value="1" aria-label="Sensibilité de la souris">
   </div>
   <div class="setrow inline"><label><input type="checkbox" id="sndChk" checked> Son activé <span class="fine">(touche M)</span></label>
-    <button class="sec" id="setFlopy" type="button">Éditer les répliques de Flopy</button></div>
+</div>
   <button class="x" data-close aria-label="Fermer">×</button>
 </div></div>
 
@@ -526,19 +523,49 @@ body.alarm #vign{animation:alarm .7s infinite}
   <div class="tvscreen" id="tvHost"></div>
   <aside class="tvside">
     <h2>La Télé Pair-à-Pair</h2>
-    <div class="tvstat"><span id="tvDot" class="dot"></span><b id="tvStatus">Connexion…</b></div>
-    <svg class="tvdiag" viewBox="0 0 300 150" aria-label="Schéma : le téléphone et la télé se parlent directement ; le serveur de signalisation ne fait que les présenter">
-      <rect x="4" y="78" width="72" height="62" rx="10" fill="none" stroke="#41f0ff" stroke-width="2"/><text x="40" y="114" text-anchor="middle" fill="#cfe6ff" font-size="11" font-family="Inter">Téléphone</text>
-      <rect x="226" y="78" width="70" height="62" rx="8" fill="none" stroke="#ff3fb4" stroke-width="2"/><text x="261" y="114" text-anchor="middle" fill="#ffd1f0" font-size="11" font-family="Inter">Télé</text>
-      <path d="M80 109 H222" stroke="#5dff7a" stroke-width="3" class="flow"/><text x="151" y="100" text-anchor="middle" fill="#5dff7a" font-size="10.5" font-family="JetBrains Mono">WebRTC · DTLS chiffré</text>
-      <rect x="88" y="6" width="124" height="36" rx="18" fill="none" stroke="#8f88a8" stroke-dasharray="4 4"/><text x="150" y="28" text-anchor="middle" fill="#b9afc6" font-size="10.5" font-family="Inter">PeerJS (présentation)</text>
-      <path d="M40 76 L110 42 M260 76 L190 42" stroke="#8f88a8" stroke-dasharray="4 4" fill="none"/>
-    </svg>
-    <dl class="tvinfo"><dt>Liaison</dt><dd id="tvLink">—</dd><dt>Latence</dt><dd id="tvRtt">—</dd><dt>Échangé en P2P</dt><dd id="tvBytes">0 o</dd><dt>Manettes</dt><dd id="tvPlayers">aucune manette</dd></dl>
-    <div class="tvbtns"><button id="tvKb" type="button">Jouer au clavier</button><button id="tvNew" type="button">Nouveau QR code</button></div>
-    <a id="tvLinkUrl" href="#" target="_blank" rel="noopener" hidden></a>
-    <p class="fine">Comparez le code de sécurité affiché ici et sur le téléphone : s'ils sont identiques, personne ne s'est glissé entre vous. Flèches ou ZQSD pour le joueur clavier.</p>
+    <div class="tvstat"><span id="tvDot" class="dot"></span><b id="tvStatus">Préparation…</b></div>
+    <ol class="tvsteps">
+      <li><b>Même Wi-Fi.</b> Votre téléphone doit être sur le même réseau Wi-Fi que cet ordinateur.</li>
+      <li><b>Scannez le QR code</b> avec l'appareil photo du téléphone, puis touchez le lien.</li>
+      <li><b>Touchez JOUER</b> sur le téléphone : la partie commence.</li>
+    </ol>
+    <p class="tvmore">Jusqu'à 4 téléphones, plus un joueur au clavier. Sans toucher une touche pendant 10 secondes, on sort du jeu.</p>
+    <div class="tvplayers"><span>Joueurs</span><div id="tvPlayers">Personne pour l'instant</div></div>
+    <div class="tvbtns"><button id="tvKb" type="button">Jouer au clavier (flèches)</button><button id="tvNew" type="button">Nouveau QR code</button></div>
+    <details class="tvtech"><summary>Comment ça marche ?</summary>
+      <svg class="tvdiag" viewBox="0 0 300 150" aria-label="Schéma : le téléphone et la télé se parlent directement ; le serveur de signalisation ne fait que les présenter">
+        <rect x="4" y="78" width="72" height="62" rx="10" fill="none" stroke="#41f0ff" stroke-width="2"/><text x="40" y="114" text-anchor="middle" fill="#cfe6ff" font-size="11" font-family="Inter">Téléphone</text>
+        <rect x="226" y="78" width="70" height="62" rx="8" fill="none" stroke="#ff3fb4" stroke-width="2"/><text x="261" y="114" text-anchor="middle" fill="#ffd1f0" font-size="11" font-family="Inter">Télé</text>
+        <path d="M80 109 H222" stroke="#5dff7a" stroke-width="3" class="flow"/><text x="151" y="100" text-anchor="middle" fill="#5dff7a" font-size="10.5" font-family="JetBrains Mono">WebRTC · DTLS chiffré</text>
+        <rect x="88" y="6" width="124" height="36" rx="18" fill="none" stroke="#8f88a8" stroke-dasharray="4 4"/><text x="150" y="28" text-anchor="middle" fill="#b9afc6" font-size="10.5" font-family="Inter">PeerJS (présentation)</text>
+        <path d="M40 76 L110 42 M260 76 L190 42" stroke="#8f88a8" stroke-dasharray="4 4" fill="none"/>
+      </svg>
+      <p class="fine">Le téléphone et la télé se parlent directement, en pair-à-pair et en chiffré. Un serveur public les présente l'un à l'autre, puis ne voit plus rien passer. Comparez le code de sécurité affiché à côté de chaque joueur et sur son téléphone : s'ils sont identiques, personne ne s'est glissé entre vous.</p>
+      <dl class="tvinfo"><dt>Liaison</dt><dd id="tvLink">—</dd><dt>Latence</dt><dd id="tvRtt">—</dd><dt>Échangé</dt><dd id="tvBytes">0 o</dd></dl>
+      <a id="tvLinkUrl" href="#" target="_blank" rel="noopener" hidden></a>
+    </details>
   </aside>
+  <button class="x" data-close aria-label="Fermer">×</button>
+</div></div>
+
+<div class="ov" id="ovQr" role="dialog" aria-label="La stèle de transmission"><div class="card qrcard">
+  <h2>La stèle de transmission</h2>
+  <p>Un QR code gravé dans la pierre. Visez-le avec l'appareil photo de votre téléphone : il mène à une page secrète du musée.</p>
+  <div class="qrbig" id="qrBig"></div>
+  <p class="fine">Pas de téléphone sous la main ? <a id="qrLink" href="#" target="_blank" rel="noopener">ouvrir la page ici</a></p>
+  <button class="x" data-close aria-label="Fermer">×</button>
+</div></div>
+
+<div class="ov" id="ovGal" role="dialog" aria-label="La Galerie P2P"><div class="card galcard">
+  <h2>Exposez votre photo dans la Galerie P2P</h2>
+  <ol class="galsteps">
+    <li><b>Branchez votre téléphone</b> sur la Télé Pair-à-Pair, sur le mur de gauche de cette salle : appuyez sur E devant l'écran et suivez les 3 étapes.</li>
+    <li><b>Ouvrez l'onglet « Photo »</b> en haut de la manette, sur le téléphone.</li>
+    <li><b>Choisissez ou prenez une photo</b>, puis touchez « Envoyer à la Galerie ».</li>
+    <li><b>Regardez les cadres :</b> la photo s'y affiche quelques secondes plus tard, avec votre pseudo.</li>
+  </ol>
+  <p class="galwhy">La photo voyage directement de votre téléphone à cet écran, en pair-à-pair et chiffrée. Aucun serveur ne la reçoit ni ne la garde : quand vous fermez le musée, elle disparaît.</p>
+  <p class="fine" id="galCount"></p>
   <button class="x" data-close aria-label="Fermer">×</button>
 </div></div>
 
@@ -546,16 +573,14 @@ body.alarm #vign{animation:alarm .7s infinite}
   <h2>Mode d'emploi du musée</h2>
   <dl>
     <dt>ZQSD / WASD</dt><dd>Marcher (Maj pour courir, Espace pour sauter)</dd>
-    <dt>Souris</dt><dd>Regarder. Cliquez dans la scène pour capturer le pointeur, Échap pour le libérer. Sans capture, glissez pour tourner.</dd>
+    <dt>Souris</dt><dd>Regarder. Cliquez dans la scène pour capturer le pointeur. Sans capture, glissez pour tourner.</dd>
     <dt>E ou clic</dt><dd>Interagir avec l'objet visé</dd>
-    <dt>C</dt><dd>Dash (si vous l'avez gagné au casino)</dd>
+    <dt>C</dt><dd>Dash (si vous l'avez gagné à la roulette)</dd>
     <dt>0 à 6, molette</dt><dd>Choisir la main ou une arme (après l'Arsenal de la Salle 4)</dd>
     <dt>M</dt><dd>Couper ou remettre le son</dd>
-    <dt>P</dt><dd>Paramètres (bavardage de Flopy, sensibilité, son)</dd>
-    <dt>F</dt><dd>Modifier les répliques de Flopy en direct (ou glisser un fichier .txt sur la page)</dd>
+    <dt>Échap</dt><dd>Paramètres (bavardage de Flopy, sensibilité, son) et libérer la souris</dd>
     <dt>H</dt><dd>Ouvrir ou fermer cette aide</dd>
   </dl>
-  <button class="sec" id="flOpenHelp" type="button">Ouvrir l'éditeur de répliques</button>
   <p class="fine">Sur mobile : joystick à gauche, glissez à droite pour regarder, bouton E pour interagir.</p>
   <button class="x" data-close aria-label="Fermer">×</button>
 </div></div>
@@ -564,16 +589,15 @@ body.alarm #vign{animation:alarm .7s infinite}
   <pre id="endOut"></pre>
   <div class="credits"><div class="roll" id="roll" hidden>
     <h4>Musée des Réussites de l'Humanité</h4><p>Édition 2046 · détruite en 2046</p>
-    <h4>Conception</h4><p>Un humain, cinq doigts</p>
-    <h4>Génération</h4><p>Une IA, six doigts</p>
+    <h4>Conception</h4><p>Trois humains, quinze doigts au total</p>
     <h4>Guide</h4><p>Flopy, disquette 3,5 pouces<small>orthographe non vérifiée</small></p>
-    <h4>Œuvres exposées</h4><p>GPT-3.5 (connaissances jusqu'en septembre 2021)<br>Will Smith et ses spaghetti<br>Clawd, Maître de l'Univers<br>Une salle vide, très bien rendue</p>
+    <h4>Œuvres exposées</h4><p>GPT-3.5 (connaissances jusqu'en septembre 2021)<br>Will Smith et ses spaghetti<br>Clawd, Maître de l'Univers<br>Un QR code en pierre<br>Les pires inventions de l'humanité</p>
     <h4>Effets spéciaux</h4><p>Une bulle financière</p>
     <h4>Remerciements</h4><p>La grand-mère de chaque visiteur<small>aucune grand-mère n'a été blessée pendant la visite</small></p>
     <h4>Australie</h4><p>Optimisée</p>
     <h4>Réouverture</h4><p>2047, dans une nouvelle bulle</p>
   </div></div>
-  <button class="again" id="again" type="button" hidden>Régénérer le musée</button>
+  <button class="again" id="again" type="button" hidden>Rouvrir le musée</button>
 </div></div>
 
 <style>

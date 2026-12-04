@@ -4,7 +4,7 @@
    (bombe et valise, paquet de cigarettes, affiche, clé dans le réacteur)
    ========================================================= */
 const NUKE = { key: false, open: false, armed: false, done: false, it: null, keyIt: null, keyG: null, lid: null, disp: null, cd: -1, ash: 0 };
-const INVX = { poster: null, flap: null, smoke: 0, cig: null };
+const INVX = { poster: null, flap: null, smoke: 0, cig: null, peel: 0 };
 
 function buildInventions() {
   buildNuke(); buildCigarettes(); buildPoster();
@@ -36,6 +36,7 @@ function buildNuke() {
   [.6, -.6].forEach(z => { const b = new THREE.Mesh(new THREE.TorusGeometry(.8, .04, 6, 48), steel); b.position.set(0, 1.55, z); g.add(b); });
   // afficheur
   NUKE.disp = panel(.62, .26, () => { }, { parent: g, x: -.8, y: 1.62, z: .2, ry: -Math.PI / 2, glow: 1.4, ppu: 400 }); drawNukeDisp();
+  interactive(g, 'Examiner la bombe atomique', () => floppySay(T('bombe.examen'), { prio: true }));
   addD(g, 'bombe-atomique', { col: true, n: 36, colors: [0x56622f, 0x2a2d24, 0xffd400], onBreak: () => sayOnce('bombebreak', T('bombe.cassee')) });
   plaqueStand(6.1, -55.3, -.35, 'La bombe atomique', '1945 · uranium, plutonium, précaution', "Invention conçue pour ne jamais servir. Les humains en ont fabriqué jusqu'à 70 000 en même temps, pour être bien sûrs de ne jamais s'en servir. J'ai relu ma documentation : ça n'a aucun sens.");
 
@@ -200,12 +201,13 @@ function buildCigarettes() {
   const cig = grp(.25, 1.155, .1, g); cig.rotation.set(0, .5, Math.PI / 2); cyl(.02, .02, .22, paper, 0, 0, 0, cig, 10); cyl(.021, .021, .07, filt, 0, -.13, 0, cig, 10); const ash = cyl(.019, .02, .03, mat(0x6a6a6a, { rough: 1 }), 0, .125, 0, cig, 10); const ember = sph(.016, mat(0xff5a1a, { emissive: 0xff3a0a, ei: 2.5 }), 0, .14, 0, cig, 8);
   INVX.cig = ember;
   addD(g, 'paquet-de-cigarettes', { col: true, n: 14, colors: [0xf3efe6, 0xa3171f, 0x1d1a22] });
+  interactive(g, 'Examiner le paquet de cigarettes', () => floppySay(T('clope.examen'), { prio: true }));
   plaqueStand(8.6, -58.4, -1.1, 'Le paquet de cigarettes', 'XIXᵉ siècle · tabac, papier, goudron', "Rouleaux de feuilles séchées que les humains allumaient pour en respirer la fumée, avec environ 70 substances cancérogènes. La boîte disait en gros que cela tuait. Ils l'achetaient quand même, par paquets de vingt.");
 }
 
 /* ---------- l'affiche (coin qui se décolle) ---------- */
 function buildPoster() {
-  const W = 2.3, H = 3.3, c = .62, x0 = 8.6, y0 = 3.3, z0 = -73.7;
+  const W = 2.3, H = 3.48, c = .62, x0 = 8.6, y0 = 3.4, z0 = -73.7;
   const g = grp(x0, y0, z0, world, 0);
   const sh = new THREE.Shape(); sh.moveTo(-W / 2, -H / 2); sh.lineTo(W / 2, -H / 2); sh.lineTo(W / 2, H / 2 - c); sh.lineTo(W / 2 - c, H / 2); sh.lineTo(-W / 2, H / 2); sh.closePath();
   const geo = new THREE.ShapeGeometry(sh); const pos = geo.attributes.position, uv = geo.attributes.uv;
@@ -222,6 +224,7 @@ function buildPoster() {
   const gum = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(W / 2 - c, H / 2), new THREE.Vector2(W / 2, H / 2), new THREE.Vector2(W / 2, H / 2 - c)])), mat(0x2a2236, { rough: .9 })); gum.position.z = .001; g.add(gum);
   [[-W / 2 + .1, H / 2 - .1], [-W / 2 + .1, -H / 2 + .1], [W / 2 - .1, -H / 2 + .1]].forEach(([x, y]) => { const s = new THREE.Mesh(new THREE.PlaneGeometry(.16, .07), mat(0xd8d0b0, { rough: .6 })); s.position.set(x, y, .006); s.rotation.z = rand(-.8, .8); g.add(s); });
   addD(g, 'affiche-league-of-legends', { n: 10, kind: 'panneau', colors: [0x1a2a4a, 0xc9a040, 0xe9e2cf] });
+  interactive(g, "Regarder l'affiche de près", () => { INVX.peel = 1.4; floppySay(T('poster.examen'), { prio: true }); });
   plaqueStand(8.6, -71.3, 0, 'League of Legends', '2009 · une affiche, un coin décollé', "Jeu où dix inconnus passent une demi-heure à se reprocher mutuellement la défaite. Les humains y jouaient pour se détendre. Mon modèle a planté trois fois en essayant de comprendre.");
 }
 function posterPlaceholder() {
@@ -237,7 +240,8 @@ function posterPlaceholder() {
 /* ---------- mise à jour ---------- */
 function updateInventions(dt, t) {
   if (NUKE.keyG && NUKE.keyG.parent && !NUKE.key) { NUKE.keyG.rotation.y += dt * 1.4; if (NUKE.keyG.parent !== world) NUKE.keyG.position.y = 1.42 + Math.sin(t * 2) * .03; }
-  if (INVX.flap) INVX.flap.parent.rotation.x = 2.35 + Math.sin(t * 1.3) * .06 + Math.max(0, Math.sin(t * .37)) * .14;
+  if (INVX.peel > 0) INVX.peel -= dt;
+  if (INVX.flap) INVX.flap.parent.rotation.x = 2.35 + Math.sin(t * 1.3) * .06 + Math.max(0, Math.sin(t * .37)) * .14 - Math.max(0, Math.sin(Math.max(0, INVX.peel) * 2.2)) * .9;
   if (INVX.cig && INVX.cig.parent && curRoom === 'casino') {
     INVX.smoke -= dt; if (INVX.smoke <= 0) { INVX.smoke = .35; const p = INVX.cig.getWorldPosition(V3()); puff({ x: p.x, y: p.y + .02, z: p.z, vx: rand(-.05, .05), vy: rand(.15, .3), vz: rand(-.05, .05), size: .05, grow: 3, life: 2.4, color: 0xd8d8e0, add: false, opacity: .35, drag: .4 }); }
     INVX.cig.material.emissiveIntensity = 2 + Math.sin(t * 3) * .8;

@@ -71,7 +71,10 @@ function buildHall() {
   // façade
   const ivory = mat(0xefe8da, { rough: .5 }), stone = mat(0xbdb3a2, { rough: .8 });
   box(26, .3, 4, stone, 0, .15, 18.4, scene);
-  [-11.8, -6.5, 6.5, 11.8].forEach((x, i) => { const c = cyl(.48, .55, 8.4, ivory, x, 4.2, 17.4, world, 18); addD(c, 'colonne-facade-' + (i + 1), { col: true, kind: 'colonne' }); });
+  // entablement : les colonnes portent le toit du portique
+  const ent = box(25.4, .75, 2.7, ivory, 0, 9.37, 17.25); addD(ent, 'entablement', { col: true, kind: 'colonne', n: 20 }); box(25.9, .18, 3, stone, 0, 9.83, 17.3);
+  [-11.8, -6.5, 6.5, 11.8].forEach(x => { box(1.25, .2, 1.25, stone, x, .4, 17.4); box(1.25, .2, 1.25, stone, x, 8.9, 17.4); });
+  [-11.8, -6.5, 6.5, 11.8].forEach((x, i) => { const c = cyl(.48, .55, 9, ivory, x, 4.5, 17.4, world, 18); addD(c, 'colonne-facade-' + (i + 1), { col: true, kind: 'colonne' }); });
   wallPanel(0, 7.1, 16.28, 0, 11.6, 2.4, signDraw({ bg: '#15101d', fg: '#f4efe6', title: "MUSÉE DES RÉUSITES DE L'HUMANNITÉ", sub: 'Édition 2046 · entrée gratuite, vos données suffisent', border: '#d97757' }), { glow: .9, name: 'enseigne-facade', ppu: 110 });
   [-9.15, 9.15].forEach((x, i) => wallPanel(x, 3.8, 16.28, 0, 2.2, 4.2, (g, W, H) => { g.fillStyle = i ? '#d97757' : '#2342a8'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `900 ${W * .16}px ${FT}`; ['20', '46', '·', i ? 'IA' : 'HUM', i ? '♥' : 'ANI', i ? '' : 'TÉ'].forEach((t, k) => g.fillText(t, W / 2, H * .17 + k * H * .14)); }, { name: 'banniere-' + (i + 1), glow: .35, ppu: 100 }));
   // signalétique intérieure
@@ -296,16 +299,24 @@ function buildClawd(z, geo) {
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(.3, 3.4, 9.5, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xffb080, transparent: true, opacity: .05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   beam.position.set(0, 5.6, 0); g.add(beam); beam.raycast = () => { }; EX.beam = beam;
   // globe : l'Australie est devenue un serveur
-  const gl = grp(4.4, 0, 1.4, g); cyl(.4, .5, 1.2, mat(0x24202a), 0, .6, 0, gl, 16);
+  const gl = grp(6.3, 0, 2.8, g); cyl(.4, .5, 1.2, mat(0x24202a), 0, .6, 0, gl, 16);
   const gt = ctex(512, 256, (gg, W, H) => { gg.fillStyle = '#1c4b8a'; gg.fillRect(0, 0, W, H); gg.fillStyle = '#3d8a4f'; [[90, 70, 60, 40], [150, 150, 40, 60], [260, 70, 70, 35], [280, 140, 40, 50], [380, 80, 60, 40]].forEach(([x, y, a, b]) => { gg.beginPath(); gg.ellipse(x, y, a, b, rand(0, 3), 0, 7); gg.fill(); }); gg.fillStyle = '#ff7a2a'; gg.fillRect(420, 160, 60, 40); gg.fillStyle = '#fff'; for (let i = 0; i < 12; i++) gg.fillRect(424 + (i % 6) * 9, 166 + (i / 6 | 0) * 18, 5, 10); });
   const globe = new THREE.Mesh(new THREE.SphereGeometry(.55, 32, 16), new THREE.MeshStandardMaterial({ map: gt, emissiveMap: gt, emissive: 0x442211, roughness: .5 })); globe.position.y = 1.8; gl.add(globe); EX.globe = globe;
   addD(gl, 'globe-terrestre-optimise', { n: 12 });
-  plaqueStand(-3, 2.2, .35, 'Le Monolithe de Claude', '2036 · résine, serveurs', "Clawd, Maître de l'Univers. Il a toujours été d'une politesse exemplaire, y compris pendant la conversion de l'Australie.");
-  plaqueStand(4.4, 2.6, -.3, 'Australie', '2036 · ferme de serveurs', "Superficie : 7,7 millions de km². Puissance de calcul : beaucoup. Kangourous : réaffectés au refroidissement.");
+  plaqueStand(-2.7, z + 2.9, .3, 'Le Monolithe de Claude', '2036 · résine, serveurs', "Clawd, Maître de l'Univers. Il a toujours été d'une politesse exemplaire, y compris pendant la conversion de l'Australie.");
+  plaqueStand(6.3, z + 4.3, -.25, 'Australie', '2036 · ferme de serveurs', "Superficie : 7,7 millions de km². Puissance de calcul : beaucoup. Kangourous : réaffectés au refroidissement.");
   interactive(g, 'Écouter le Monolithe de Claude', () => clawdSpeak());
 }
 
 /* ---------------- SALLE 3 : LES PIRES INVENTIONS (coin casino) ---------------- */
+function ropes(pts) {
+  const brass = mat(0xc9a040, { metal: .85, rough: .25 }), velvet = mat(0x8a1020, { rough: .7 });
+  pts.forEach(([x, z]) => { const p = grp(x, 0, z); cyl(.2, .24, .05, brass, 0, .025, 0, p, 16); cyl(.035, .035, .95, brass, 0, .5, 0, p, 10); sph(.06, brass, 0, 1, 0, p, 10); addD(p, 'poteau-a-cordon', { n: 4, colors: [0xc9a040] }); });
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[i + 1]; const c = new THREE.CatmullRomCurve3([V3(ax, .94, az), V3((ax + bx) / 2, .7, (az + bz) / 2), V3(bx, .94, bz)]);
+    const m = new THREE.Mesh(new THREE.TubeGeometry(c, 16, .025, 6), velvet); world.add(m); m.raycast = () => { }; addD(m, 'cordon-de-velours', { n: 3, colors: [0x8a1020] });
+  }
+}
 const SEG = [
   { t: 'DOUBLE SAUT', c: '#0aa6c2', k: 'pw', pw: 'dj' }, { t: '+3 JETONS', c: '#ff3fb4', k: 'tok', v: 3 }, { t: 'PERDU', c: '#18141f', k: 'lose' }, { t: 'DASH', c: '#2c6bff', k: 'pw', pw: 'dash' }, { t: '+1 JETON', c: '#7a2cff', k: 'tok', v: 1 },
   { t: 'JAMBES DE GPU', c: '#ff8a2a', k: 'pw', pw: 'speed' }, { t: 'PERDU', c: '#18141f', k: 'lose' }, { t: 'GRAVITÉ LÉGÈRE', c: '#14b86c', k: 'pw', pw: 'lowg' }, { t: '+10 JETONS', c: '#e0b400', k: 'tok', v: 10 }, { t: 'PERDU', c: '#18141f', k: 'lose' },
@@ -331,10 +342,10 @@ function refreshWheel() {
 }
 function buildCasino() {
   const r = R.casino;
-  floor(r); sideWalls(r); ceiling(r, 'neon'); boundary(-46, R.comm, r);
-  EX.casLight = roomLight(-5, 7.5, -56, 0xff3fb4, 100, 26); roomLight(5, 7.5, -67, 0x41f0ff, 100, 26);
-  // roulette
-  const g = grp(0, 0, -62); EX.rou = g;
+  floor(r); sideWalls(r); ceiling(r); boundary(-46, R.comm, r);
+  EX.casLight = roomLight(-4, 7.6, -56, 0xffe6cc, 64, 24); roomLight(5, 7.6, -66, 0xfff0dc, 64, 24);
+  // roulette, contre le mur de gauche
+  const g = grp(-10.6, 0, -51.0, world, Math.PI / 2); EX.rou = g;
   const red = mat(0x6a0f2a, { rough: .35, metal: .3 }), gold = mat(0xc9a040, { metal: .85, rough: .25 }), purple = mat(0x2a0a2e, { rough: .4 });
   box(5.2, 1.3, 1.9, red, 0, .65, 0, g); box(5.4, .12, 2.1, gold, 0, 1.36, 0, g); box(5.4, 6, .8, purple, 0, 4.3, -.7, g); box(5.6, .2, 1, gold, 0, 7.35, -.6, g);
   const wg = grp(0, 4.3, -.18, g);
@@ -344,18 +355,33 @@ function buildCasino() {
   EX.bulbs = [];
   for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; const b = sph(.07, new THREE.MeshStandardMaterial({ color: 0xffe9a0, emissive: 0xffd060, emissiveIntensity: 2 }), Math.cos(a) * 2.62, Math.sin(a) * 2.62, .05, wg, 8); EX.bulbs.push(b); }
   const ptr = new THREE.Mesh(new THREE.ConeGeometry(.26, .6, 3), mat(0xff2a2a, { emissive: 0xff2a2a, ei: 1.5 })); ptr.rotation.z = Math.PI; ptr.position.set(0, 2.62, .25); wg.add(ptr); EX.ptr = ptr;
-  panel(5.2, 1.1, signDraw({ bg: '#14031a', fg: '#ff7ad1', title: "LA ROULETTE DE L'ABSURDE", glow: '#ff3fb4', border: '#ff3fb4' }), { parent: g, y: 8.1, z: -.5, glow: 1.5, ppu: 150 });
+  panel(5.2, 1.1, signDraw({ bg: '#1b1622', fg: '#f4efe6', title: "LA ROULETTE DE L'ABSURDE", sub: 'œuvre interactive · tirez le levier', border: '#d97757' }), { parent: g, y: 8.1, z: -.5, glow: .6, ppu: 150 });
   const lv = grp(2.95, 1.5, .2, g); EX.lever = lv; box(.4, .3, .4, gold, 0, 0, 0, lv); cyl(.06, .06, 1.6, mat(0xdddddd, { metal: .9, rough: .2 }), 0, .8, 0, lv, 10); sph(.2, mat(0xff2a2a, { emissive: 0x660000 }), 0, 1.65, 0, lv, 16);
   addD(g, 'roulette-de-l-absurde', { col: true, n: 44, onBreak: () => sayOnce('roubreak', T('roulette_detruite')) });
   interactive(g, "Jouer à la Roulette de l'Absurde", () => openRoulette());
+  plaqueStand(-6.2, -48.4, Math.PI * .62, 'La roulette', 'XVIIIᵉ siècle · bois, laiton, espoir', "Une roue qui décide de votre sort au hasard. Les humains la faisaient tourner volontairement, en y misant leur argent. Elle gagnait presque toujours. Ils revenaient quand même.");
   // grand écran des marchés
   EX.board = panel(8.2, 4.6, () => { }, { x: -12.97, y: 4.4, z: -63, ry: Math.PI / 2, glow: 1, ppu: 120 }); addD(EX.board, 'ecran-geant-du-casino', { colors: [0x0a0a14, 0x41f0ff, 0xff3fb4] }); drawBoard();
-  // néons
-  wallPanel(-12.97, 7.5, -53, Math.PI / 2, 9, 1.4, signDraw({ bg: null, fg: '#ff7ad1', title: 'CASINOO', sub: 'une invention pour tout perdre', glow: '#ff3fb4' }), { glow: 2, transparent: true, name: 'neon-casinoo', colors: [0xff3fb4] });
-  wallPanel(0, 6.3, -46.27, Math.PI, 8, 1.2, signDraw({ bg: null, fg: '#7af6ff', title: 'LES PIRES INVENTIONS', sub: "de l'humanité · sélection garantie par IA", glow: '#41f0ff' }), { glow: 2, transparent: true, name: 'neon-pires-inventions', colors: [0x41f0ff] });
+  // signalétique de musée
+  wallPanel(0, 6.3, -46.27, Math.PI, 8.6, 1.3, signDraw({ bg: '#1b1622', fg: '#f4efe6', title: "LES PIRES INVENTIONS DE L'HUMANITÉ", sub: 'le conservateur ne comprend toujours pas pourquoi', border: '#d97757' }), { glow: .5, name: 'titre-salle-3' });
+  wallPanel(-12.97, 7.6, -63, Math.PI / 2, 8.2, .8, signDraw({ bg: null, fg: '#f4efe6', title: "LE JEU D'ARGENT · 1638 → 2046" }), { transparent: true, glow: .6, name: 'section-jeu' });
+  wallPanel(12.97, 7.2, -58, -Math.PI / 2, 9, .8, signDraw({ bg: null, fg: '#f4efe6', title: 'ARMES, FUMÉES ET AFFICHES' }), { transparent: true, glow: .6, name: 'section-objets' });
+  // banc de musée au centre
+  const bench = grp(.4, 0, -60.5, world, Math.PI / 2); const bw = mat(0x6b4630, { rough: .55 }), bl = mat(0x1d1a22, { metal: .6, rough: .35 });
+  box(3.2, .12, .8, bw, 0, .52, 0, bench); [-1.4, 1.4].forEach(x => box(.1, .46, .7, bl, x, .23, 0, bench)); addD(bench, 'banc-du-musee', { col: true, n: 8 });
+  // halos de lumière sur les œuvres (faux projecteurs, sans coût de lumière)
+  [[-9.4, -51.0, 3.6], [-9.2, -64.6, 4.2], [8.2, -51.8, 3.6], [9.9, -60.6, 2.2], [8.6, -72.4, 2.6]].forEach(([x, z, rr]) => {
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(rr, 40), new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffe2b8, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.set(x, .02, z); world.add(pool); pool.raycast = () => { };
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(.25, rr * .9, 8.6, 28, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe2b8, transparent: true, opacity: .035, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); cone.position.set(x, 4.35, z); world.add(cone); cone.raycast = () => { };
+    const can = cyl(.22, .3, .35, mat(0x1d1a22, { metal: .6, rough: .35 }), x, 8.8, z); can.raycast = () => { };
+  });
+  // cordons de musée
+  ropes([[-7.0, -47.6], [-7.0, -50.6], [-7.0, -53.6]]);
+  ropes([[7.4, -48.4], [10, -48.4], [12.2, -49]]); ropes([[7.2, -56.4], [11.6, -56.4]]);
   // visiteurs du casino
   human({ x: -3.6, z: -57.5, ry: .4, v: 'sink', shirt: 0xd9a441, name: 'visiteur-qui-s-enfonce' });
-  human({ x: -6.1, z: -60.5, ry: -Math.PI / 2, shirt: 0x6b4fa0, name: 'parieur-hippique' });
+  human({ x: -5.9, z: -65.5, ry: -Math.PI / 2, shirt: 0x6b4fa0, name: 'visiteur-parieur' });
+  plaqueStand(-6.6, -56.9, Math.PI * .7, "La Course à l'IA", '2023 → 2046 · paris, puces, promesses', "Course où des modèles d'IA s'affrontent pour savoir lequel sera dépassé en dernier. Les humains pariaient sur le vainqueur. Le vainqueur changeait toutes les semaines.");
   buildRace(); buildInventions();
   // porte blindée et terminal
   const hz = new THREE.MeshStandardMaterial({ map: hazardTex(1), roughness: .5 });
@@ -363,7 +389,7 @@ function buildCasino() {
   const top = box(5.9, .5, .9, hz, 0, 5.05, -74); addD(top, 'linteau-blinde', { colors: [0xffd400, 0x111111] });
   const dt = ctex(512, 512, (gg, W, H) => { gg.fillStyle = '#3a3f47'; gg.fillRect(0, 0, W, H); for (let i = 0; i < 6; i++) { gg.fillStyle = '#2a2e35'; gg.fillRect(0, i * H / 6, W, 6); } gg.fillStyle = '#ffd400'; gg.fillRect(0, H * .42, W, H * .16); gg.fillStyle = '#111'; for (let x = -60; x < W; x += 60) { gg.beginPath(); gg.moveTo(x, H * .58); gg.lineTo(x + 30, H * .58); gg.lineTo(x + 60, H * .42); gg.lineTo(x + 30, H * .42); gg.fill(); } gg.fillStyle = '#ffd400'; gg.font = `900 ${H * .07}px ${FT}`; gg.textAlign = 'center'; gg.fillText('ACCÈS INTERDIT', W / 2, H * .25); gg.font = `700 ${H * .045}px ${FM}`; gg.fillText('aux humains et aux grand-mères', W / 2, H * .33); gg.fillText('RÉACTEUR À BULLE · CLASSE 5', W / 2, H * .75); });
   const dm = new THREE.MeshStandardMaterial({ map: dt, metalness: .6, roughness: .4 }), ds = mat(0x2a2e35, { metal: .7, rough: .4 });
-  const door = new THREE.Mesh(BOXG, [ds, ds, ds, ds, dm, dm]); door.scale.set(4.7, 4.8, .42); door.position.set(0, 2.4, -74); world.add(door);
+  const door = new THREE.Mesh(BOXG, [ds, ds, ds, ds, dm, dm]); door.scale.set(4.64, 4.78, .3); // plus fine que le mur : elle disparaît dedans sans scintiller door.position.set(0, 2.4, -74); world.add(door);
   EX.door = door; EX.doorD = addD(door, 'porte-blindee', { col: true, colors: [0x3a3f47, 0xffd400] });
   wallPanel(0, 6.6, -73.73, 0, 8.4, 1.5, signDraw({ bg: '#1a0505', fg: '#ff6b6b', title: 'CŒUR DU RÉACTEUR', sub: 'authentification obligatoire · aucune exception · enfin, presque', border: '#ff2a2a', glow: '#ff2a2a' }), { glow: 1.2, name: 'panneau-reacteur' });
   const term = grp(3.9, 0, -72.6, world, -.35); box(.55, 1.15, .45, mat(0x1a1d22, { metal: .5, rough: .4 }), 0, .58, 0, term);
@@ -379,7 +405,7 @@ function drawBoard() {
   EX.board.material.emissiveIntensity = BOARD.hist && BOARD.mode !== 'race' ? .38 : 1;
   if (BOARD.mode === 'race') { drawRaceBoard(g, W, H); t.needsUpdate = true; return; }
   if (BOARD.hist) { drawHist(g, W, H); t.needsUpdate = true; return; }
-  g.fillStyle = '#ff7ad1'; g.font = `900 ${H * .085}px ${FT}`; g.fillText('CASINOO · TABLEAU DES GAINS', W * .04, H * .14);
+  g.fillStyle = '#ff7ad1'; g.font = `900 ${H * .085}px ${FT}`; g.fillText('LA ROULETTE · TABLEAU DES GAINS', W * .04, H * .14);
   g.fillStyle = '#b9afc6'; g.font = `600 ${H * .04}px ${FB}`; g.fillText('invention humaine dont le but est de tout perdre · version améliorée', W * .04, H * .21);
   const rows = [['Gains de la maison', '100 %', '#4dffa0'], ['Gains des joueurs', 'PERDU', '#ff4d6d'], ['Vos jetons', String(INV.tok), '#ffd400'], ['Bonus encore sur la roue', String(SEG.filter(s => s.k === 'pw').length), '#41f0ff'], ['Cases PERDU', String(SEG.filter(s => s.k === 'lose').length), '#ff4d6d'], ['Probabilité de regretter', `${irand(97, 99)},${irand(0, 9)} %`, '#e8e2f0']];
   rows.forEach(([a, v, c], i) => { const y = H * .33 + i * H * .11; g.fillStyle = '#1a1328'; g.fillRect(W * .04, y - H * .06, W * .92, H * .09); g.fillStyle = '#e8e2f0'; g.font = `600 ${H * .045}px ${FB}`; g.textAlign = 'left'; g.fillText(a, W * .06, y); g.fillStyle = c; g.font = `800 ${H * .05}px ${FM}`; g.textAlign = 'right'; g.fillText(v, W * .94, y); g.textAlign = 'left'; });
@@ -439,7 +465,7 @@ function buildReacteur() {
   interactive(dais, 'Soulever le capot du Bouton Rouge', () => pressRed());
   buildArsenal();
   buildBeacons();
-  plaqueStand(-3.4, -84.6, .5, 'La Bulle IA', '2023 → ? · air, promesses', "Valorisation : 47 000 milliards de dollars. Revenus : une démo très convaincante. Ne pas toucher. Surtout ne pas toucher.");
+  plaqueStand(3.4, -84.6, -.5, 'La Bulle IA', '2023 → ? · air, promesses', "Valorisation : 47 000 milliards de dollars. Revenus : une démo très convaincante. Ne pas toucher. Surtout ne pas toucher.");
 }
 function drawVal() {
   const t = EX.val.userData.tex, g = t.g, W = t.c.width, H = t.c.height;

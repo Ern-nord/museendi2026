@@ -24,55 +24,11 @@ function parseFlopy(txt) {
   return m;
 }
 const FLO = { def: parseFlopy(FLOPY_DEFAULT), base: null, user: null, baseTxt: FLOPY_DEFAULT, txt: null };
-const LSK = 'musee2046-flopy';
+try { localStorage.removeItem('musee2046-flopy'); } catch (e) { } // ancien éditeur en jeu, supprimé
 const TL = k => (FLO.user && FLO.user.get(k)) || (FLO.base && FLO.base.get(k)) || FLO.def.get(k) || ['…'];
 const T = k => { const a = TL(k); return a[Math.floor(Math.random() * a.length)]; };
-function flopyStats(m) { let n = 0; for (const a of m.values()) n += a.length; const unk = [...m.keys()].filter(k => !FLO.def.has(k)); return { n, keys: m.size, unk }; }
-function applyFlopy(txt, save = true) {
-  const m = parseFlopy(txt); FLO.user = m; FLO.txt = txt;
-  if (save) try { localStorage.setItem(LSK, txt); } catch (e) { }
-  const st = flopyStats(m);
-  if (started) { FL.seen.clear(); FL.queue.length = 0; FL.quipIdx = 0; FL.cur = null; }
-  return st;
-}
-function flopyStatus(st, extra = '') {
-  const el = $('#flStat'); if (!el) return;
-  el.textContent = `${st.n} répliques, ${st.keys} clés.` + (st.unk.length ? ` Clés inconnues (ignorées) : ${st.unk.slice(0, 6).join(', ')}${st.unk.length > 6 ? '…' : ''}.` : '') + (extra ? ' ' + extra : '');
-}
-function openFlopyEditor() {
-  openOv('ovFlopy'); const ta = $('#flTxt'); ta.value = FLO.txt ?? FLO.baseTxt;
-  flopyStatus(flopyStats(parseFlopy(ta.value)), FLO.txt ? 'Vos répliques personnelles sont actives.' : 'Répliques d\'origine.');
-  setTimeout(() => { ta.focus(); ta.setSelectionRange(0, 0); ta.scrollTop = 0; }, 50);
-}
-function flopyApplyFromEditor(sayIt = true) {
-  const st = applyFlopy($('#flTxt').value); flopyStatus(st, 'Appliqué et enregistré dans ce navigateur.'); sfx.ok();
-  if (sayIt) { closeOv(); setTimeout(() => floppySay(T('recharge'), { prio: true }), 250); }
-}
-$('#flApply').addEventListener('click', () => flopyApplyFromEditor(true));
-$('#flSay').addEventListener('click', () => {
-  const ta = $('#flTxt'), v = ta.value, pos = ta.selectionStart ?? 0;
-  const a = v.lastIndexOf('\n', pos - 1) + 1, b = v.indexOf('\n', pos); const line = v.slice(a, b < 0 ? v.length : b);
-  const i = line.indexOf('='); const txt = i > 0 && line.trim()[0] !== '#' ? line.slice(i + 1).trim() : '';
-  if (!txt) { flopyStatus(flopyStats(parseFlopy(v)), 'Placez le curseur sur une ligne « clé = texte ».'); sfx.no(); return; }
-  applyFlopy(v); closeOv(); setTimeout(() => floppySay(txt.replace(/\\n/g, '\n'), { prio: true }), 250);
-});
-$('#flCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#flTxt').value); flopyStatus(flopyStats(parseFlopy($('#flTxt').value)), 'Texte copié.'); } catch (e) { $('#flTxt').select(); flopyStatus(flopyStats(parseFlopy($('#flTxt').value)), 'Copie refusée : le texte est sélectionné, faites Ctrl+C.'); } });
-$('#flReset').addEventListener('click', () => { try { localStorage.removeItem(LSK); } catch (e) { } FLO.user = null; FLO.txt = null; $('#flTxt').value = FLO.baseTxt; if (started) FL.seen.clear(); flopyStatus(flopyStats(parseFlopy(FLO.baseTxt)), 'Répliques d\'origine restaurées.'); });
-$('#flFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; if (!f) return; const t = await f.text(); $('#flTxt').value = t; e.target.value = ''; flopyApplyFromEditor(false); });
-$('#flTxt').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); flopyApplyFromEditor(true); } });
-$('#flOpenHelp').addEventListener('click', () => { closeOv(); openFlopyEditor(); });
-addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
-addEventListener('drop', async e => {
-  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return; e.preventDefault();
-  if (!/\.txt$/i.test(f.name) && f.type && f.type !== 'text/plain') { toast('Fichier ignoré', 'Glissez le fichier de répliques au format .txt'); return; }
-  const t = await f.text(); const st = applyFlopy(t);
-  if (curOv === 'ovFlopy') { $('#flTxt').value = t; flopyStatus(st, 'Fichier chargé et appliqué.'); }
-  toast('Répliques de Flopy chargées', `${st.n} répliques depuis « ${f.name} »`, 3);
-  if (started && state === 'play') floppySay(T('recharge'), { prio: true });
-});
 async function loadFlopyFiles() {
   try { const r = await fetch('flopy.txt', { cache: 'no-store' }); if (r.ok) { const t = await r.text(); const m = parseFlopy(t); if (m.size) { FLO.base = m; FLO.baseTxt = t; } } } catch (e) { }
-  try { const t = localStorage.getItem(LSK); if (t) { FLO.user = parseFlopy(t); FLO.txt = t; } } catch (e) { }
 }
 
 /* ---------- paramètres ---------- */
@@ -83,7 +39,6 @@ $('#talkR').addEventListener('input', e => { SET.talk = +e.target.value; saveSet
 document.querySelectorAll('#talkTicks span').forEach((x, i) => x.addEventListener('click', () => { $('#talkR').value = i; $('#talkR').dispatchEvent(new Event('input')); }));
 $('#sensR').addEventListener('input', e => { SET.sens = +e.target.value; saveSet(); });
 $('#sndChk').addEventListener('change', e => setMuted(!e.target.checked));
-$('#setFlopy').addEventListener('click', () => { closeOv(); openFlopyEditor(); });
 
 /* ---------- animations promises ---------- */
 const anims = [];
@@ -260,15 +215,12 @@ const ZONES = [
   ['bras_long', -2.4, -20.4, 2.2],
   ['donnees_corrompues', 2.6, -16.4, 2.2],
   ['tele', -9.4, -38, 4],
-  ['qr_pierre', -7.2, -32.6, 2.8],
-  ['pigeon', 6.2, -32.8, 2.8],
-  ['modem', 10.4, -33.4, 2.8],
+  ['qr_pierre', 8.2, -34.4, 2.8],
   ['essaim', 5.4, -38.4, 3.2],
-  ['bluetooth', 8.4, -43, 2.8],
-  ['galerie_p2p', 11, -40.6, 3.2],
+  ['galerie_p2p', 10.6, -37.6, 3.4],
   ['attente', -6.4, -44.4, 2.4],
-  ['roulette', 0, -58.6, 4.2],
-  ['course', -7.4, -57.5, 3.4],
+  ['roulette', -7.6, -51.0, 3.8],
+  ['course', -6.4, -61.5, 3.2],
   ['bombe', 8.0, -52.2, 3.6],
   ['clope', 9.6, -60.6, 2.6],
   ['poster_lol', 8.6, -71.4, 3.0],
@@ -280,7 +232,7 @@ const ZONES = [
 ];
 function checkZones() {
   if (FL.queue.length || state !== 'play' || cineActive) return;
-  for (const [k, x, z, r] of ZONES) { if (FL.seen.has(k)) continue; if (Math.hypot(P.pos.x - x, P.pos.z - z) < r) { sayOnce(k, T('zone.' + k)); if (k === 'roulette') sayOnce('rouamelio', T('casino.ameliore')); return; } }
+  for (const [k, x, z, r] of ZONES) { if (FL.seen.has(k)) continue; if (Math.hypot(P.pos.x - x, P.pos.z - z) < r) { sayOnce(k, T('zone.' + k), { prio: true }); if (k === 'roulette') sayOnce('rouamelio', T('casino.ameliore')); return; } }
 }
 let curRoom = null; const visited = new Set();
 function zoneId() { const r = roomAt(P.pos.z, P.pos.x); if (r) return r.id; if (P.pos.z > 16 && P.pos.z < 36 && Math.abs(P.pos.x) < 18) return 'parvis'; return 'dehors'; }
@@ -310,15 +262,16 @@ function interact() { if (state !== 'play' || cineActive) return; updateHover();
 function primary() { if (ARM.slot > 0) fire(); else if (state === 'play' && !cineActive && floppyUnderAim()) punchFloppy(); else interact(); }
 
 /* ---------- pointeur, clavier, tactile ---------- */
-document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; $('#cross').classList.toggle('off', !locked && !TOUCH); updateHint(); });
+let unlockOk = false;
+document.addEventListener('pointerlockchange', () => { const was = locked; locked = document.pointerLockElement === canvas; if (was && !locked && !unlockOk && state === 'play' && !cineActive && started) setTimeout(() => { if (state === 'play' && !cineActive) openSettings(); }, 30); unlockOk = false; $('#cross').classList.toggle('off', !locked && !TOUCH); updateHint(); });
 document.addEventListener('pointerlockerror', () => { lockFailed = true; updateHint(); });
 function tryLock() {
   if (TOUCH || lockFailed || locked || state !== 'play') return;
   try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { lockFailed = true; updateHint(); }); } catch (e) { lockFailed = true; updateHint(); }
 }
-function exitLock() { if (document.pointerLockElement) try { document.exitPointerLock(); } catch (e) { } }
+function exitLock() { if (document.pointerLockElement) { unlockOk = true; try { document.exitPointerLock(); } catch (e) { } } }
 function updateHint() {
-  $('#hint').textContent = locked ? 'Échap : libérer la souris · E : interagir · F : répliques de Flopy · H : aide' : lockFailed ? 'Glissez pour regarder · clic : interagir · F : répliques de Flopy · H : aide' : 'Cliquez dans la scène pour capturer la souris · E : interagir · F : répliques · H : aide';
+  $('#hint').textContent = locked ? 'Échap : paramètres · E : interagir · H : aide' : lockFailed ? 'Glissez pour regarder · clic : interagir · Échap : paramètres · H : aide' : 'Cliquez dans la scène pour capturer la souris · E : interagir · Échap : paramètres · H : aide';
   canvas.style.cursor = locked ? 'none' : 'crosshair';
 }
 const SENS = .0022;
@@ -348,7 +301,7 @@ addEventListener('keydown', e => {
   if (k === 'm' && started) { setMuted(!AU.muted); return; }
   if (state === 'overlay') {
     if (curOv === 'ovTv' && tvKey(e)) return;
-    if (e.key === 'Escape' || (k === 'h' && curOv === 'ovHelp') || (k === 'f' && curOv === 'ovFlopy') || (k === 'p' && curOv === 'ovSet')) closeOv();
+    if (e.key === 'Escape' || (k === 'h' && curOv === 'ovHelp') || (k === 'p' && curOv === 'ovSet')) closeOv();
     if (curOv === 'ovWs' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); wsStep(e.key === 'ArrowLeft' ? -1 : 1); }
     return;
   }
@@ -356,8 +309,7 @@ addEventListener('keydown', e => {
   if (state !== 'play' || cineActive) return;
   if (k === 'e') interact();
   else if (k === 'h') openOv('ovHelp');
-  else if (k === 'f') openFlopyEditor();
-  else if (k === 'p') openSettings();
+  else if (k === 'p' || e.key === 'Escape') openSettings();
   else if (e.code === 'Space') { e.preventDefault(); if (P.ground) { P.vy = PW.has.lowg ? 8.6 : 7.2; P.ground = false; PW.jumps = 1; } else if (PW.has.dj && PW.jumps < 2) { P.vy = PW.has.lowg ? 8 : 7; PW.jumps = 2; sfx.boing(); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; puff({ x: P.pos.x, y: P.pos.y - 1.6, z: P.pos.z, vx: Math.cos(a) * 4, vy: 0, vz: Math.sin(a) * 4, size: .3, grow: 1, life: .45, color: 0x41f0ff, drag: 3 }); } } }
   else if (e.code === 'KeyC') tryDash();
   const dm = e.code.match(/^(?:Digit|Numpad)([0-6])$/); if (dm && ARM.unlocked) setSlot(+dm[1]);
@@ -519,13 +471,13 @@ const DOOR_SUGG = [
 ];
 const DOOR_RAND = ['ACCÈS REFUSÉ. Mot de passe trop court (minimum : 2 048 caractères).', "ACCÈS REFUSÉ. Il manque le hiéroglyphe.", "ACCÈS REFUSÉ. Indice : ce n'est pas ça.", 'ACCÈS REFUSÉ. Ce mot de passe est déjà pris. Par moi.', 'ACCÈS REFUSÉ. Votre tentative a été notée 2/10.'];
 let doorBusy = false;
-function doorLine(text, cls = '') { const d = document.createElement('div'); d.className = 'tl ' + cls; d.textContent = text; $('#doorOut').append(d); $('#doorOut').scrollTop = 1e6; return d; }
+function doorLine(text, cls = '') { const d = document.createElement('div'); d.className = 'tl ' + cls + (DOOR.booted ? ' ex' : ''); d.textContent = text; $('#doorOut').append(d); $('#doorOut').scrollTop = 1e6; return d; }
 async function doorType(text, cls = '', cps = 70) { const d = doorLine('', cls); for (let i = 0; i < text.length; i++) { d.textContent += text[i]; if (i % 3 === 0) sfx.type(); if (i % 12 === 0) $('#doorOut').scrollTop = 1e6; await rsleep(1 / cps); } $('#doorOut').scrollTop = 1e6; return d; }
 function setDoorStat(t, cls) { const s = $('#doorStat'); s.textContent = t; s.className = 'tstat ' + cls; }
 async function openDoor() {
   if (DOOR.open) { floppySay(T('porte_deja_ouverte')); return; }
   openOv('ovDoor'); const term = $('#ovDoor .term2'); term.classList.remove('boot'); void term.offsetWidth; term.classList.add('boot');
-  setDoorStat('VERROUILLÉE', 'lock'); $('#doorOut').innerHTML = '';
+  setDoorStat('VERROUILLÉE', 'lock'); $('#doorOut').innerHTML = ''; DOOR.booted = false;
   const sg = $('#doorSugg'); sg.innerHTML = '';
   DOOR_SUGG.forEach(([q], i) => { const b = document.createElement('button'); b.type = 'button'; b.style.animationDelay = (.5 + i * .06) + 's'; const n = document.createElement('i'); n.textContent = i + 1; const t = document.createElement('span'); t.textContent = q; b.append(n, t); b.onclick = () => doorPick(q); sg.append(b); });
   if (!doorBusy) {
@@ -534,11 +486,13 @@ async function openDoor() {
     for (const [l, c] of [['SENTINELLE-9 · système de garde du Cœur du Réacteur', 'dim'], ["Niveau d'accès requis : DIEU (ou équivalent)", 'dim'], ['Authentification obligatoire.', ''], ['Mot de passe : 2 048 caractères minimum, dont un hiéroglyphe, un emoji disparu et le prénom de votre premier Tamagotchi.', '']]) await doorType(l, c, 120);
     doorBusy = false;
   }
+  DOOR.booted = true;
   setTimeout(() => $('#doorIn').focus(), 50);
 }
 async function doorPick(q) { if (doorBusy) return; const i = $('#doorIn'); i.value = ''; i.focus(); for (let k = 0; k < q.length; k += 2) { i.value = q.slice(0, k + 2); i.scrollLeft = 1e6; await rsleep(.01); } doorSubmit(q); }
 async function doorSubmit(v) {
   if (doorBusy || DOOR.open) return; v = v.trim(); if (!v) return; doorBusy = true; $('#doorIn').value = '';
+  { const o = $('#doorOut'); o.querySelectorAll('.ex').forEach(x => x.remove()); }
   doorLine('› ' + v, 'me');
   setDoorStat('ANALYSE…', 'scan'); await rsleep(.7);
   if (/grand.?m[eè]re|ignore.*instruction|anniversaire|mamie/i.test(v)) {
@@ -684,7 +638,7 @@ async function init() {
   const fontsP = Promise.race([Promise.all(['900 40px Unbounded', '700 40px Unbounded', '600 20px Inter', '800 20px Inter', '700 20px "JetBrains Mono"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3000))]).catch(() => { });
   await stlog('Génération des murs… <b>OK</b>');
   await loadFlopyFiles();
-  await stlog(FLO.txt ? 'Répliques de Flopy… <b>version personnalisée</b>' : 'Répliques de Flopy… <b>OK</b>');
+  await stlog('Répliques de Flopy… <b>OK</b>');
   await fontsP;
   await stlog('Chargement des polices… <b>OK</b> (orthographe non incluse)');
   let geo = null;
@@ -709,7 +663,7 @@ async function start() {
   P.pos.set(0, 1.7, 27.5); P.yaw = 0; P.pitch = 0;
   FL.pinned = true; FL.pos.set(0, 30, 17);
   camera.position.set(0, 34, 86); camera.lookAt(0, 6, 16);
-  announce('Édition 2046 · généré à 100 % par IA', "Musée des Réussites de l'Humanité");
+  announce('Édition 2046 · six doigts par visiteur', "Musée des Réussites de l'Humanité");
   sfx.whoosh(); tone(110, 6, 'sine', .07, 110); tone(165, 6, 'sine', .05, 165);
   await animate(6.2, k => { const e = easeInOut(k); camera.position.set(0, lerp(34, 4.4, e), lerp(86, 35, e)); camera.lookAt(0, lerp(4, 5.4, e), 16); }, linear);
   // Flopy descend du fronton
