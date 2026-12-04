@@ -1,0 +1,11 @@
+pg.click('#btnStart')
+pg.wait_for_function('!window.__dbg.getCine()', timeout=400000)
+pg.evaluate("(()=>{const r=window.__dbg; try{r.SET.talk=0}catch(e){}})()")
+def tp(x, z, yaw=0, pitch=0, wait=1800, name=None):
+    pg.evaluate(f'(()=>{{const d=window.__dbg; d.P.pos.set({x},1.7,{z}); d.P.yaw={yaw}; d.P.pitch={pitch};}})()')
+    pg.wait_for_timeout(wait)
+    if name: pg.screenshot(path=f'{OUT}/{name}.png')
+tp(-6.4, -29.2, 0.45, -0.22, 3500, 's04_qr')
+tp(3.2, -36.2, -2.4, 0.0, 2500, 's05_pigeon')
+tp(8.0, -35.2, -2.0, -0.15, 2500, 's05b_modem')
+tp(5.6, -40.6, -0.85, -0.15, 2500, 's08_bluetooth')

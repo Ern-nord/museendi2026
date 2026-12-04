@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0620">
+<title>Manette · Musée 2046</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: une manette de salon de 2046, joyeuse et sûre d'elle
+   IDEA: le téléphone devient une vraie manette branchée en direct sur la télé du musée
+   PICTURE: une croix directionnelle géante, lumineuse, au centre de l'écran
+   COLOUR and TYPE: nuit violette, cyan et magenta néon ; Unbounded, Inter, JetBrains Mono
+   LAYOUT: plein écran, en-tête d'état, onglets, zone de jeu, pied technique */
+:root{color-scheme:dark;--bg:#0a0620;--ink:#f2f0ff;--c:#41f0ff;--m:#ff3fb4;--y:#ffd400;--g:#5dff7a;--me:#41f0ff;--glass:rgba(20,14,44,.78)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:radial-gradient(120% 80% at 50% 0%,#2a0f4a,#0a0620 60%);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+header h1{margin:0;font:900 17px/1.1 Unbounded,sans-serif;flex:1}
+header h1 small{display:block;font:600 11px 'JetBrains Mono',monospace;color:#9d93c0;margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:var(--glass);border:1px solid rgba(255,255,255,.14);font:700 12px Inter,sans-serif;white-space:nowrap}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--y)}
+.pill.ok i{background:var(--g);box-shadow:0 0 10px var(--g)}.pill.bad i{background:#ff4d6d}
+</style>
+<header><h1>Manette <small>Musée des Réussites · 2046</small></h1><span class="pill" id="pill"><i></i><span id="pillTxt">Connexion…</span></span></header>
+
+<style>
+#connect{flex:1;display:grid;place-items:center;text-align:center;padding:24px}
+#connect .ring{width:120px;height:120px;margin:0 auto 22px;border-radius:50%;border:4px solid rgba(65,240,255,.18);border-top-color:var(--c);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#connect h2{margin:0 0 8px;font:900 22px/1.15 Unbounded,sans-serif}
+#connect p{margin:0 auto;max-width:32ch;color:#c9c0e6}
+#connect.err .ring{border-color:#ff4d6d;animation:none}
+#retry{margin-top:18px;padding:14px 26px;border-radius:999px;border:0;background:var(--c);color:#06121a;font:800 15px Unbounded,sans-serif}
+</style>
+<section id="connect"><div><div class="ring"></div><h2 id="cTitle">Connexion pair-à-pair…</h2><p id="cText">Votre téléphone cherche la télé du musée. Aucun serveur ne verra vos commandes.</p><button id="retry" type="button" hidden>Réessayer</button></div></section>
+
+<style>
+#app{flex:1;display:flex;flex-direction:column;min-height:0}
+.me{display:flex;align-items:center;gap:12px;margin:0 16px 10px;padding:10px 12px;border-radius:16px;background:var(--glass);border:1px solid rgba(255,255,255,.1)}
+.me .sw{flex:none;width:34px;height:34px;border-radius:10px;background:var(--me);box-shadow:0 0 18px var(--me)}
+.me input{flex:1;background:none;border:0;border-bottom:1px dashed rgba(255,255,255,.25);padding:4px 0;font-weight:800;font-size:16px;min-width:0}
+.me .sc{text-align:right;font:900 26px/1 Unbounded,sans-serif;color:var(--me)}
+.me .sc small{display:block;font:600 10.5px 'JetBrains Mono',monospace;color:#9d93c0}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 16px 10px;padding:5px;border-radius:14px;background:rgba(0,0,0,.35)}
+nav button{min-height:44px;border:0;border-radius:10px;background:none;font-weight:800;font-size:14px;color:#b8afd8}
+nav button[aria-selected=true]{background:linear-gradient(180deg,#2c1a5e,#1d1240);color:#fff;box-shadow:0 0 0 1px rgba(65,240,255,.35)}
+.tab{flex:1;display:none;flex-direction:column;min-height:0;padding:0 16px}
+.tab.on{display:flex}
+</style>
+<section id="app" hidden>
+  <div class="me"><span class="sw"></span><input id="name" maxlength="16" aria-label="Votre pseudo" autocomplete="off"><div class="sc"><span id="score">0</span><small>meilleur <b id="best">0</b></small></div></div>
+  <nav role="tablist"><button role="tab" aria-selected="true" data-tab="pad" type="button">Manette</button><button role="tab" aria-selected="false" data-tab="msg" type="button">Message</button><button role="tab" aria-selected="false" data-tab="photo" type="button">Photo</button></nav>
+
+<style>
+#tab-pad{align-items:center;justify-content:center;gap:12px}
+.pad{position:relative;flex:none;width:min(84vw,360px,52dvh);aspect-ratio:1;touch-action:none}
+.pad::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,rgba(65,240,255,.08),transparent 70%);border:1px solid rgba(65,240,255,.18)}
+.pad button{position:absolute;width:34%;height:34%;border-radius:24px;border:0;background:linear-gradient(180deg,#2a1d55,#170f33);box-shadow:0 6px 0 #0a0620,0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12);display:grid;place-items:center;transition:transform .06s,box-shadow .06s,background .1s}
+.pad button svg{pointer-events:none;width:44%;height:44%;fill:none;stroke:#e6e0ff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pad button.hit{transform:translateY(5px);box-shadow:0 1px 0 #0a0620,0 0 30px var(--me);background:linear-gradient(180deg,var(--me),#2a1d55)}
+.pad .u{left:33%;top:0}.pad .d{left:33%;bottom:0}.pad .l{left:0;top:33%}.pad .r{right:0;top:33%}
+.pad .s{left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ff7ad1,#c8127c);box-shadow:0 5px 0 #5a0a38,0 0 24px rgba(255,63,180,.5)}
+.pad .s svg{fill:#fff;stroke:none}
+.hint{margin:0;font-size:13px;color:#a99ed0;text-align:center}
+#status{min-height:1.4em;font:800 15px Unbounded,sans-serif;text-align:center;color:var(--y)}
+</style>
+  <div class="tab on" id="tab-pad" role="tabpanel">
+    <p id="status">Appuyez sur ▶ pour jouer</p>
+    <div class="pad" id="pad">
+      <button class="u" data-d="up" type="button" aria-label="Haut"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+      <button class="l" data-d="left" type="button" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="s" data-d="start" type="button" aria-label="Lancer"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="r" data-d="right" type="button" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="d" data-d="down" type="button" aria-label="Bas"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+    </div>
+    <p class="hint">Touchez les flèches, ou glissez le doigt sur la croix.</p>
+  </div>
+
+<style>
+#tab-msg,#tab-photo{gap:12px;padding-top:6px}
+textarea{width:100%;min-height:130px;resize:none;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.35);font-size:16px;user-select:text;-webkit-user-select:text}
+.act{min-height:54px;border:0;border-radius:16px;background:linear-gradient(180deg,#ff5ac2,#c8127c);font:800 16px Unbounded,sans-serif;box-shadow:0 6px 0 #5a0a38}
+.act:active{transform:translateY(4px);box-shadow:0 2px 0 #5a0a38}
+.act:disabled{opacity:.4}
+.note{margin:0;font-size:13px;color:#a99ed0}
+.sent{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.sent li{padding:8px 12px;border-radius:12px;background:rgba(65,240,255,.08);font-size:14px;animation:pop .3s}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.pick{display:grid;place-items:center;gap:8px;min-height:180px;border-radius:18px;border:2px dashed rgba(65,240,255,.4);background:rgba(65,240,255,.05);text-align:center;font-weight:800;cursor:pointer;overflow:hidden;position:relative}
+.pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pick span{position:relative;padding:6px 12px;border-radius:999px;background:rgba(10,6,32,.7)}
+</style>
+  <div class="tab" id="tab-msg" role="tabpanel">
+    <textarea id="msg" maxlength="140" placeholder="Écrivez un message pour la télé du musée (140 caractères)"></textarea>
+    <button class="act" id="sendMsg" type="button">Envoyer en pair-à-pair</button>
+    <p class="note">Le message part directement de votre téléphone vers la télé. Flopy le lira à voix haute. Enfin, à voix écrite.</p>
+    <ul class="sent" id="sentList"></ul>
+  </div>
+  <div class="tab" id="tab-photo" role="tabpanel">
+    <label class="pick" for="file"><span id="pickTxt">Choisir ou prendre une photo</span></label>
+    <input type="file" id="file" accept="image/*" hidden>
+    <button class="act" id="sendPhoto" type="button" disabled>Envoyer à la Galerie P2P</button>
+    <p class="note" id="photoNote">La photo est réduite sur votre téléphone, puis envoyée morceau par morceau, directement à la galerie de la salle 2.</p>
+  </div>
+
+<style>
+footer{margin:10px 16px 14px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.35);display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font:600 11.5px 'JetBrains Mono',monospace;color:#a99ed0}
+footer b{color:#e6e0ff;font-weight:700}
+footer .code{grid-column:1/-1;font-size:13px}
+footer .code b{color:var(--g);letter-spacing:.04em}
+</style>
+  <footer><span class="code">Code de sécurité : <b id="code">…</b></span><span>Liaison : <b id="link">…</b></span><span>Latence : <b id="rtt">—</b></span><span>Envoyé : <b id="up">0 o</b></span><span>Reçu : <b id="down">0 o</b></span></footer>
+</section>
+
+<script type="module" src="manette.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+pg.click('#btnStart')
+pg.wait_for_timeout(3000)
+pg.screenshot(path=f'{OUT}/01_intro.png')
+pg.wait_for_function('!window.__dbg.getCine()', timeout=120000)
+print('fps', pg.evaluate('window.__fps'))
+pg.wait_for_timeout(1500)
+pg.screenshot(path=f'{OUT}/02_hall.png')
+
+def tp(x, z, yaw=0, pitch=0, wait=1500, name=None):
+    pg.evaluate(f'(()=>{{const d=window.__dbg; d.P.pos.set({x},1.7,{z}); d.P.yaw={yaw}; d.P.pitch={pitch};}})()')
+    pg.wait_for_timeout(wait)
+    if name: pg.screenshot(path=f'{OUT}/{name}.png')
+
+tp(0, -2, 0, 0, 2000, '03_room1')
+tp(-3.6, -4.6, 0.75, -0.12, 2000, '04_gpt')
+print('hover', pg.evaluate('window.__dbg.getHovered() && window.__dbg.getHovered().label'))
+tp(5.4, -14.2, -1.5708, 0.12, 2000, '05_ws')
+tp(0, -16.5, 0, 0.1, 2000, '06_clawd')
+tp(0, -31, 0, 0, 2000, '07_vide')
+tp(0, -48, 0, 0, 2000, '08_casino')
+tp(0, -66, 3.1416, 0, 2000, '09_casino_back')
+tp(0, -69.5, 0, 0, 2000, '10_door')
+print('state', pg.evaluate('window.__dbg.getState()'))
