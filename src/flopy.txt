@@ -51,7 +51,7 @@ zone.course = La Course à l'IA ! Six modèles, une piste, aucune régulation. C
 zone.roulette = Le casino. Les humains ont inventé un jeu dont le but est de tout perdre. Et ils payaient pour y jouer. Je n'ai pas d'autre commentaire.
 zone.bombe = Attention, c'est sensible.
 zone.clope = Ils ont mis toutes les pires choses du monde dans un petit rouleau de papier. Pour pouvoir le fumer.
-zone.poster_lol = La pire de toutes…
+zone.poster_lol = Ah… celle-là… La pire invention de toutes…
 zone.cle = Une clé dans une vitrine, au cœur du réacteur. Étiquette : « ne pas emprunter ». Je n'ai rien vu.
 zone.visiteur_enfonce = Ce visiteur s'enfonce dans le sol depuis qu'il a parié sa maison. Ça arrive.
 zone.porte = La porte du réacteur. Le mot de passe est impossible à deviner. Mais il paraît que les IA ont des failles… Essayez le terminal.
@@ -82,7 +82,6 @@ porte_ouverte = La porte est ouverte. Une IA vient de violer sa règle de sécur
 
 
 [Casino]
-casino.ameliore = Rassurez-vous, nous l'avons amélioré pour qu'il soit plus marrant : chaque bonus gagné disparaît de la roue et devient PERDU. Bientôt, il ne restera que des façons de perdre.
 # Dites après un tour de roulette, selon la mise jouée.
 mise.credits = 500 crédits Claude Code en moins. Votre code va devoir s'écrire tout seul. Ah, attendez…
 mise.historique = Votre historique de 2018 est sur le grand écran du casino. « Rencontres célibataires à six doigts près de chez moi ». Personne ne juge. Peut-être un peu.

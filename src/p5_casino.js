@@ -124,7 +124,7 @@ async function spinRoulette(b) {
   addShake(.3); animate(.45, k => { camera.fov = 70 - Math.sin(k * Math.PI) * 7; camera.updateProjectionMatrix(); }, linear);
   if (seg.k === 'lose') { sfx.lose(); ROU.red = 2.2; flash('#ff2040', .25, .7); showBanner('La maison gagne', 'PERDU', censor(`Votre mise (« ${b.t} ») appartient désormais au casino.`), '#ff4d6d'); }
   else if (seg.k === 'tok') { INV.tok += seg.v; sfx.jackpot(); coinShower(RW(0, 1.4, 1.1), 18 + seg.v * 4); confetti(top, 70); showBanner('Gagné', `+${seg.v} jeton${seg.v > 1 ? 's' : ''}`, 'À rejouer ici ou à la Course à l\'IA.', '#ffd400'); }
-  else { confetti(top, 110); fireworks(RW(0, 6, 2), 3); const got = grantPower(seg.pw || null); if (!got) { INV.tok += 2; showBanner('Bonus déjà possédé', '+2 jetons', 'Compensation généreuse de la maison.', '#41f0ff'); } else setTimeout(() => { refreshWheel(); sayOnce('rouamelio', T('casino.ameliore')); }, 2400); }
+  else { confetti(top, 110); fireworks(RW(0, 6, 2), 3); const got = grantPower(seg.pw || null); if (!got) { INV.tok += 2; showBanner('Bonus déjà possédé', '+2 jetons', 'Compensation généreuse de la maison.', '#41f0ff'); } else setTimeout(refreshWheel, 2400); }
   updateInv();
   await sleep(2.6);
   if (b.id === 'hist') { await camTo(V3(-7.4, 4.2, -63), V3(-12.9, 4.3, -63), 1.6); await sleep(4.2); }

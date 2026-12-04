@@ -232,7 +232,7 @@ const ZONES = [
 ];
 function checkZones() {
   if (FL.queue.length || state !== 'play' || cineActive) return;
-  for (const [k, x, z, r] of ZONES) { if (FL.seen.has(k)) continue; if (Math.hypot(P.pos.x - x, P.pos.z - z) < r) { sayOnce(k, T('zone.' + k), { prio: true }); if (k === 'roulette') sayOnce('rouamelio', T('casino.ameliore')); return; } }
+  for (const [k, x, z, r] of ZONES) { if (FL.seen.has(k)) continue; if (Math.hypot(P.pos.x - x, P.pos.z - z) < r) { sayOnce(k, T('zone.' + k), { prio: true }); return; } }
 }
 let curRoom = null; const visited = new Set();
 function zoneId() { const r = roomAt(P.pos.z, P.pos.x); if (r) return r.id; if (P.pos.z > 16 && P.pos.z < 36 && Math.abs(P.pos.x) < 18) return 'parvis'; return 'dehors'; }
