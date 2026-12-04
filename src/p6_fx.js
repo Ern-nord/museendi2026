@@ -202,7 +202,7 @@ async function showEnd() {
     `Patrimoine détruit ........ ${pct} %`,
     'Australie ................. LIBÉRÉE',
     `Espérance de vie .......... ${INV.life} ans`,
-    `NFT conservés ............. ${INV.nft} (valeur : 0,00 €)`,
+    `Bombe atomique ............ ${NUKE.done ? 'testée (conforme à la notice)' : 'jamais utilisée, comme prévu'}`,
     `Droit au « Q█████beh » .... ${INV.quoi ? 'intact' : 'perdu à jamais'}`,
   ];
   for (const l of L) { await termType(out, censor(l) + '\n', 75); await rsleep(.22); }

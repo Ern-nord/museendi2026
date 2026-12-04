@@ -8,7 +8,7 @@ const ROOMS = [
   { id: 'hall', name: "Hall d'accueil", sub: 'Musée des Réussites de l\'Humanité', z0: 16, z1: 0, h: 9, wall: 0xe8e0d0, floor: 'hall' },
   { id: 'histoire', name: "Salle 1 · L'Histoire de l'IA", sub: 'De 2022 à 2036', z0: 0, z1: -30, h: 10, wall: 0xf2ede3, floor: 'marble' },
   { id: 'comm', name: 'Salle 2 · Communication du Futur', sub: 'Du QR code en pierre au pair-à-pair', z0: -30, z1: -46, h: 8, wall: 0x1c2340, floor: 'circuit' },
-  { id: 'casino', name: 'Salle 3 · Casino Prédictif', sub: 'Tout est un pari', z0: -46, z1: -74, h: 9, wall: 0x2a0d38, floor: 'carpet' },
+  { id: 'casino', name: "Salle 3 · Les Pires Inventions de l'Humanité", sub: 'Sélectionnées par une IA qui ne comprend toujours pas', z0: -46, z1: -74, h: 9, wall: 0x2a0d38, floor: 'carpet' },
   { id: 'reacteur', name: 'Salle 4 · Le Cœur du Réacteur', sub: 'Zone de la Bulle IA', z0: -74, z1: -110, h: 16, wall: 0x2a2e35, floor: 'hazard' },
 ];
 const R = Object.fromEntries(ROOMS.map(r => [r.id, r]));

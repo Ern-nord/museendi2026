@@ -305,11 +305,30 @@ function buildClawd(z, geo) {
   interactive(g, 'Écouter le Monolithe de Claude', () => clawdSpeak());
 }
 
-/* ---------------- SALLE 3 : CASINO ---------------- */
+/* ---------------- SALLE 3 : LES PIRES INVENTIONS (coin casino) ---------------- */
 const SEG = [
-  { t: 'NFT 2021', c: '#7a2cff', k: 'nft' }, { t: '+3 JETONS', c: '#ff3fb4', k: 'tok', v: 3 }, { t: 'PERDU', c: '#18141f', k: 'lose' }, { t: 'DOUBLE SAUT', c: '#0aa6c2', k: 'pw', pw: 'dj' },
-  { t: 'BONUS ?', c: '#ff8a2a', k: 'pw', pw: null }, { t: 'DASH', c: '#2c6bff', k: 'pw', pw: 'dash' }, { t: '+10 JETONS', c: '#14b86c', k: 'tok', v: 10 }, { t: 'NFT RARE', c: '#e0b400', k: 'nft', rare: true },
+  { t: 'DOUBLE SAUT', c: '#0aa6c2', k: 'pw', pw: 'dj' }, { t: '+3 JETONS', c: '#ff3fb4', k: 'tok', v: 3 }, { t: 'PERDU', c: '#18141f', k: 'lose' }, { t: 'DASH', c: '#2c6bff', k: 'pw', pw: 'dash' }, { t: '+1 JETON', c: '#7a2cff', k: 'tok', v: 1 },
+  { t: 'JAMBES DE GPU', c: '#ff8a2a', k: 'pw', pw: 'speed' }, { t: 'PERDU', c: '#18141f', k: 'lose' }, { t: 'GRAVITÉ LÉGÈRE', c: '#14b86c', k: 'pw', pw: 'lowg' }, { t: '+10 JETONS', c: '#e0b400', k: 'tok', v: 10 }, { t: 'PERDU', c: '#18141f', k: 'lose' },
 ];
+function drawWheel(gg, W) {
+  const c = W / 2, rr = W * .49, st = Math.PI * 2 / SEG.length;
+  gg.clearRect(0, 0, W, W);
+  SEG.forEach((s, i) => {
+    const a = -Math.PI / 2 + i * st; gg.fillStyle = s.c; gg.beginPath(); gg.moveTo(c, c); gg.arc(c, c, rr, a - st / 2, a + st / 2); gg.closePath(); gg.fill(); gg.strokeStyle = '#f2d27a'; gg.lineWidth = 8; gg.stroke();
+    gg.save(); gg.translate(c, c); gg.rotate(a); gg.fillStyle = s.k === 'lose' ? '#ff4d6d' : '#fff'; let fs = W * .042; gg.font = `900 ${fs}px ${FT}`;
+    while (gg.measureText(s.t).width > rr * .76 && fs > W * .024) { fs -= 2; gg.font = `900 ${fs}px ${FT}`; }
+    gg.textAlign = 'right'; gg.textBaseline = 'middle'; gg.fillText(s.t, rr * .93, 0);
+    if (s.was) { gg.fillStyle = 'rgba(255,255,255,.28)'; gg.font = `700 ${W * .022}px ${FB}`; gg.fillText(`(ex-${s.was})`, rr * .93, fs * .95); }
+    gg.restore();
+  });
+  gg.fillStyle = '#f2d27a'; gg.beginPath(); gg.arc(c, c, W * .08, 0, 7); gg.fill(); gg.fillStyle = '#2a0a2e'; gg.font = `900 ${W * .05}px ${FT}`; gg.textAlign = 'center'; gg.textBaseline = 'middle'; gg.fillText('$?', c, c);
+}
+// « Amélioré pour être plus marrant » : un bonus obtenu disparaît de la roue et devient PERDU.
+function refreshWheel() {
+  if (typeof PW === 'undefined' || !EX.wheelTex) return; let ch = false;
+  SEG.forEach(s => { if (s.k === 'pw' && PW.has[s.pw]) { s.was = s.t.toLowerCase(); s.t = 'PERDU'; s.k = 'lose'; s.c = '#18141f'; delete s.pw; ch = true; } });
+  if (ch) { const cv = EX.wheelTex.image; drawWheel(cv.getContext('2d'), cv.width); EX.wheelTex.needsUpdate = true; }
+}
 function buildCasino() {
   const r = R.casino;
   floor(r); sideWalls(r); ceiling(r, 'neon'); boundary(-46, R.comm, r);
@@ -319,12 +338,7 @@ function buildCasino() {
   const red = mat(0x6a0f2a, { rough: .35, metal: .3 }), gold = mat(0xc9a040, { metal: .85, rough: .25 }), purple = mat(0x2a0a2e, { rough: .4 });
   box(5.2, 1.3, 1.9, red, 0, .65, 0, g); box(5.4, .12, 2.1, gold, 0, 1.36, 0, g); box(5.4, 6, .8, purple, 0, 4.3, -.7, g); box(5.6, .2, 1, gold, 0, 7.35, -.6, g);
   const wg = grp(0, 4.3, -.18, g);
-  const wt = ctex(1024, 1024, (gg, W) => {
-    const c = W / 2, rr = W * .49, st = Math.PI * 2 / SEG.length;
-    SEG.forEach((s, i) => { const a = -Math.PI / 2 + i * st; gg.fillStyle = s.c; gg.beginPath(); gg.moveTo(c, c); gg.arc(c, c, rr, a - st / 2, a + st / 2); gg.closePath(); gg.fill(); gg.strokeStyle = '#f2d27a'; gg.lineWidth = 8; gg.stroke();
-      gg.save(); gg.translate(c, c); gg.rotate(a); gg.fillStyle = s.k === 'lose' ? '#ff4d6d' : '#fff'; gg.font = `900 ${W * .045}px ${FT}`; gg.textAlign = 'right'; gg.textBaseline = 'middle'; gg.fillText(s.t, rr * .92, 0); gg.restore(); });
-    gg.fillStyle = '#f2d27a'; gg.beginPath(); gg.arc(c, c, W * .08, 0, 7); gg.fill(); gg.fillStyle = '#2a0a2e'; gg.font = `900 ${W * .05}px ${FT}`; gg.textAlign = 'center'; gg.textBaseline = 'middle'; gg.fillText('$?', c, c);
-  });
+  const wt = ctex(1024, 1024, (gg, W) => drawWheel(gg, W)); EX.wheelTex = wt;
   const disc = new THREE.Mesh(new THREE.CircleGeometry(2.3, 72), new THREE.MeshStandardMaterial({ map: wt, emissiveMap: wt, emissive: 0xffffff, emissiveIntensity: .45, roughness: .35 })); wg.add(disc); EX.disc = disc;
   const rim = new THREE.Mesh(new THREE.TorusGeometry(2.35, .14, 10, 72), gold); wg.add(rim);
   EX.bulbs = [];
@@ -334,43 +348,15 @@ function buildCasino() {
   const lv = grp(2.95, 1.5, .2, g); EX.lever = lv; box(.4, .3, .4, gold, 0, 0, 0, lv); cyl(.06, .06, 1.6, mat(0xdddddd, { metal: .9, rough: .2 }), 0, .8, 0, lv, 10); sph(.2, mat(0xff2a2a, { emissive: 0x660000 }), 0, 1.65, 0, lv, 16);
   addD(g, 'roulette-de-l-absurde', { col: true, n: 44, onBreak: () => sayOnce('roubreak', T('roulette_detruite')) });
   interactive(g, "Jouer à la Roulette de l'Absurde", () => openRoulette());
-  // kiosque du marché de prédiction
-  const k = grp(-6.2, 0, -49.4, world, .55); box(1.3, 2.3, .9, mat(0x161226, { rough: .3, metal: .4 }), 0, 1.15, 0, k);
-  EX.kioskScr = panel(1.1, .8, signDraw({ bg: '#0a1a14', fg: '#4dffa0', title: 'PARIEZ ICI', sub: '1 jeton = 1 avenir', glow: '#4dffa0', font: FM }), { parent: k, y: 1.75, z: .46, glow: 1.2, ppu: 220 });
-  addD(k, 'kiosque-de-prediction', { col: true, n: 14 }); interactive(k, 'Parier au Marché de Prédiction', () => openMarket());
   // grand écran des marchés
-  EX.board = panel(8.2, 4.6, () => { }, { x: -12.97, y: 4.4, z: -63, ry: Math.PI / 2, glow: 1, ppu: 120 }); addD(EX.board, 'ecran-des-marches', { colors: [0x0a0a14, 0x41f0ff, 0xff3fb4] }); drawBoard();
-  // bandeau défilant
-  const tt = ctex(2048, 80, (gg, W, H) => { gg.fillStyle = '#05010a'; gg.fillRect(0, 0, W, H); gg.font = `700 ${H * .5}px ${FM}`; gg.textBaseline = 'middle'; let x = 10; TICKER.forEach(([t, p, up]) => { gg.fillStyle = '#e8e2f0'; gg.fillText(t, x, H / 2); x += gg.measureText(t).width + 14; gg.fillStyle = up ? '#4dffa0' : '#ff4d6d'; gg.fillText((up ? '▲ ' : '▼ ') + p, x, H / 2); x += gg.measureText('▲ ' + p).width + 46; }); });
-  tt.wrapS = THREE.RepeatWrapping; tt.repeat.set(1.6, 1); EX.ticker = tt;
-  const tk = new THREE.Mesh(new THREE.PlaneGeometry(26, .9), new THREE.MeshStandardMaterial({ map: tt, emissiveMap: tt, emissive: 0xffffff, emissiveIntensity: 1.2 }));
-  tk.position.set(12.96, 7.7, -60); tk.rotation.y = -Math.PI / 2; world.add(tk); addD(tk, 'bandeau-boursier', { colors: [0x05010a, 0x4dffa0] });
+  EX.board = panel(8.2, 4.6, () => { }, { x: -12.97, y: 4.4, z: -63, ry: Math.PI / 2, glow: 1, ppu: 120 }); addD(EX.board, 'ecran-geant-du-casino', { colors: [0x0a0a14, 0x41f0ff, 0xff3fb4] }); drawBoard();
   // néons
-  wallPanel(-12.97, 7.5, -53, Math.PI / 2, 9, 1.4, signDraw({ bg: null, fg: '#ff7ad1', title: 'CASINOO PRÉDICTIF', glow: '#ff3fb4' }), { glow: 2, transparent: true, name: 'neon-casinoo', colors: [0xff3fb4] });
-  wallPanel(0, 6.3, -46.27, Math.PI, 8, 1.2, signDraw({ bg: null, fg: '#7af6ff', title: 'TOUT EST UN PARI', glow: '#41f0ff' }), { glow: 2, transparent: true, name: 'neon-tout-est-un-pari', colors: [0x41f0ff] });
-  // machines à sous décoratives
-  EX.slots = [];
-  [-49.6, -52.2, -54.8].forEach((z, i) => {
-    const s = grp(11.6, 0, z, world, -Math.PI / 2); const c = [0xb01060, 0x1060b0, 0x10a060][i];
-    box(1.4, 2.1, 1, mat(c, { rough: .35, metal: .4 }), 0, 1.05, 0, s); box(1.5, .3, 1.1, mat(0xc9a040, { metal: .8, rough: .3 }), 0, 2.25, 0, s);
-    const sc = panel(1.1, .5, () => { }, { parent: s, y: 1.45, z: .51, glow: 1, ppu: 220 }); EX.slots.push(sc);
-    const lt = sph(.16, new THREE.MeshStandardMaterial({ color: 0xffeeaa, emissive: 0xffc040, emissiveIntensity: 2 }), 0, 2.55, 0, s, 12); sc.userData.light = lt;
-    addD(s, 'machine-a-sous-' + (i + 1), { col: true, n: 14 });
-    interactive(s, 'Jouer à la machine à sous', () => floppySay(T('machine_a_sous')));
-  });
-  // cadres NFT
-  EX.nfts = [];
-  [-59.4, -63, -66.6, -70.2].forEach((z, i) => {
-    const f = grp(12.95, 3.2, z, world, -Math.PI / 2); box(2.6, 2.6, .1, mat(0xc9a040, { metal: .8, rough: .3 }), 0, 0, -.04, f);
-    const p = panel(2.3, 2.3, (g2, W, H) => { g2.fillStyle = '#1a1424'; g2.fillRect(0, 0, W, H); g2.fillStyle = '#8a7fa0'; g2.font = `700 ${H * .07}px ${FB}`; g2.textAlign = 'center'; g2.fillText('EMPLACEMENT NFT', W / 2, H * .46); g2.fillText('DISPONIBLE', W / 2, H * .56); }, { parent: f, z: .02, glow: .6, ppu: 110 });
-    EX.nfts.push({ p, filled: false }); addD(f, 'cadre-nft-' + (i + 1), { n: 10 });
-  });
-  wallPanel(12.97, 5.15, -64.8, -Math.PI / 2, 10, .7, signDraw({ bg: null, fg: '#f2d27a', title: 'GALERIE DE VOS NFT · valeur cumulée garantie : 0,00 €' }), { transparent: true, glow: 1, name: 'titre-galerie-nft', colors: [0xf2d27a] });
+  wallPanel(-12.97, 7.5, -53, Math.PI / 2, 9, 1.4, signDraw({ bg: null, fg: '#ff7ad1', title: 'CASINOO', sub: 'une invention pour tout perdre', glow: '#ff3fb4' }), { glow: 2, transparent: true, name: 'neon-casinoo', colors: [0xff3fb4] });
+  wallPanel(0, 6.3, -46.27, Math.PI, 8, 1.2, signDraw({ bg: null, fg: '#7af6ff', title: 'LES PIRES INVENTIONS', sub: "de l'humanité · sélection garantie par IA", glow: '#41f0ff' }), { glow: 2, transparent: true, name: 'neon-pires-inventions', colors: [0x41f0ff] });
   // visiteurs du casino
-  human({ x: 10.4, z: -52.2, ry: Math.PI / 2, v: 'gambler', name: 'joueur-compulsif' });
   human({ x: -3.6, z: -57.5, ry: .4, v: 'sink', shirt: 0xd9a441, name: 'visiteur-qui-s-enfonce' });
   human({ x: -6.1, z: -60.5, ry: -Math.PI / 2, shirt: 0x6b4fa0, name: 'parieur-hippique' });
-  buildRace();
+  buildRace(); buildInventions();
   // porte blindée et terminal
   const hz = new THREE.MeshStandardMaterial({ map: hazardTex(1), roughness: .5 });
   [-2.65, 2.65].forEach((x, i) => { const p = box(.6, 5.1, .9, hz, x, 2.55, -74); p.material = new THREE.MeshStandardMaterial({ map: (() => { const t = hazardTex(1); t.rotation = Math.PI / 2; t.repeat.set(1, 6); return t; })(), roughness: .5 }); addD(p, 'montant-de-porte-' + (i + 1), { col: true, colors: [0xffd400, 0x111111] }); });
@@ -386,47 +372,25 @@ function buildCasino() {
   interactive(term, 'Utiliser le terminal de la porte', () => openDoor());
   EX.alarmLight = EX.casLight;
 }
-const TICKER = [
-  ['Le Soleil se lèvera-t-il demain ?', 'OUI 51¢', true], ['Ton ex répondra-t-il à ton message de 2031 ?', 'NON 99¢', false], ["L'IA remplacera-t-elle ce musée ?", 'OUI 100¢', true],
-  ['Ta plante survivra-t-elle à la semaine ?', 'NON 88¢', false], ['Le prochain jeu tant attendu sortira-t-il avant 2047 ?', 'NON 97¢', false], ['Flopy a-t-il vraiment 6 doigts ?', 'OUI 72¢', true],
-  ['Cette phrase est-elle un pari ?', 'OUI 50¢', true], ['La bulle IA va-t-elle éclater ?', 'NON 3¢', false],
-];
 const BOARD = { hist: false, t: 0, mode: null };
-const HIST_OLD = ['comment faire un fidget spinner maison', 'danse fortnite tuto lent', 'yanny ou laurel VRAIE réponse', 'bitcoin 20000 € acheter maintenant ?', 'pourquoi mon tamagotchi est triste', 'mannequin challenge idées famille', 'est-ce que la terre est ronde (sérieux)', 'comment devenir youtubeur en 3 jours'];
 function drawBoard() {
   const t = EX.board.userData.tex, g = t.g, W = t.c.width, H = t.c.height;
   g.fillStyle = '#07040e'; g.fillRect(0, 0, W, H);
   EX.board.material.emissiveIntensity = BOARD.hist && BOARD.mode !== 'race' ? .38 : 1;
   if (BOARD.mode === 'race') { drawRaceBoard(g, W, H); t.needsUpdate = true; return; }
   if (BOARD.hist) { drawHist(g, W, H); t.needsUpdate = true; return; }
-  if (false) {
-    g.fillStyle = '#ff4d6d'; g.font = `900 ${H * .075}px ${FT}`; g.fillText('HISTORIQUE CHROME 2018 DU VISITEUR', W * .04, H * .12);
-    g.fillStyle = '#b9afc6'; g.font = `600 ${H * .04}px ${FB}`; g.fillText('mise perdue à la roulette · affichage public obligatoire', W * .04, H * .19);
-    HIST_OLD.forEach((s, i) => { g.fillStyle = i % 2 ? '#e8e2f0' : '#ffd400'; g.font = `600 ${H * .052}px ${FM}`; g.fillText('› ' + s, W * .05, H * .3 + i * H * .085); });
-  } else {
-    g.fillStyle = '#41f0ff'; g.font = `900 ${H * .08}px ${FT}`; g.fillText('MARCHÉS EN DIRECT', W * .04, H * .13);
-    g.fillStyle = '#b9afc6'; g.font = `600 ${H * .038}px ${FB}`; g.fillText('volume échangé aujourd\'hui : 4,2 milliards de jetons · 0 € réel', W * .04, H * .2);
-    TICKER.slice(0, 6).forEach(([q, p, up], i) => {
-      const y = H * .3 + i * H * .115; const v = clamp(parseInt(p.replace(/\D/g, '')) + irand(-3, 3), 1, 100);
-      g.fillStyle = '#1a1328'; g.fillRect(W * .04, y - H * .06, W * .92, H * .095);
-      g.fillStyle = '#e8e2f0'; g.font = `600 ${H * .042}px ${FB}`; g.fillText(q, W * .06, y);
-      g.fillStyle = up ? '#4dffa0' : '#ff4d6d'; g.font = `800 ${H * .05}px ${FM}`; g.textAlign = 'right'; g.fillText(`${up ? 'OUI' : 'NON'} ${v}¢`, W * .94, y); g.textAlign = 'left';
-    });
-  }
+  g.fillStyle = '#ff7ad1'; g.font = `900 ${H * .085}px ${FT}`; g.fillText('CASINOO · TABLEAU DES GAINS', W * .04, H * .14);
+  g.fillStyle = '#b9afc6'; g.font = `600 ${H * .04}px ${FB}`; g.fillText('invention humaine dont le but est de tout perdre · version améliorée', W * .04, H * .21);
+  const rows = [['Gains de la maison', '100 %', '#4dffa0'], ['Gains des joueurs', 'PERDU', '#ff4d6d'], ['Vos jetons', String(INV.tok), '#ffd400'], ['Bonus encore sur la roue', String(SEG.filter(s => s.k === 'pw').length), '#41f0ff'], ['Cases PERDU', String(SEG.filter(s => s.k === 'lose').length), '#ff4d6d'], ['Probabilité de regretter', `${irand(97, 99)},${irand(0, 9)} %`, '#e8e2f0']];
+  rows.forEach(([a, v, c], i) => { const y = H * .33 + i * H * .11; g.fillStyle = '#1a1328'; g.fillRect(W * .04, y - H * .06, W * .92, H * .09); g.fillStyle = '#e8e2f0'; g.font = `600 ${H * .045}px ${FB}`; g.textAlign = 'left'; g.fillText(a, W * .06, y); g.fillStyle = c; g.font = `800 ${H * .05}px ${FM}`; g.textAlign = 'right'; g.fillText(v, W * .94, y); g.textAlign = 'left'; });
   t.needsUpdate = true;
 }
-function drawSlots(t) {
-  (EX.slots || []).forEach((s, i) => { if (!s.parent) return; const tx = s.userData.tex, g = tx.g, W = tx.c.width, H = tx.c.height; g.fillStyle = '#fff8e8'; g.fillRect(0, 0, W, H); const sy = ['7', 'IA', '$', '?', '6'];
-    for (let k = 0; k < 3; k++) { g.fillStyle = '#1a1424'; g.fillRect(k * W / 3 + 4, 4, W / 3 - 8, H - 8); g.fillStyle = ['#ff3fb4', '#41f0ff', '#ffd400'][k]; g.font = `900 ${H * .55}px ${FT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sy[(Math.floor(t * 3) + k * 2 + i) % sy.length], k * W / 3 + W / 6, H / 2); }
-    tx.needsUpdate = true; s.userData.light.material.emissiveIntensity = (Math.floor(t * 4) + i) % 2 ? 3 : .4; });
-}
-
 /* ---------------- SALLE 4 : LE RÉACTEUR ---------------- */
 const BUB = { alive: true, hp: 100, center: V3(0, 8.2, -93), R: 5, value: 47000, hit: 0, shown: false };
 function buildReacteur() {
   const r = R.reacteur;
   floor(r); sideWalls(r); ceiling(r, 'red'); boundary(-74, R.casino, r); boundary(-110, r, null, false);
-  roomLight(0, 13.5, -94, 0xff4030, 90, 34);
+  roomLight(0, 13.5, -94, 0xff4030, 90, 34); buildNukeKey();
   EX.bubLight = roomLight(0, 8.2, -93, 0x7ae8ff, 120, 24, 1.4);
   // bulle
   const bm = new THREE.ShaderMaterial({

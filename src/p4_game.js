@@ -97,7 +97,7 @@ function updateAnims(dt) {
 /* ---------- HUD ---------- */
 function updateChips() {
   const el = $('#chips'); if (!el) return; $('#cTok').textContent = INV.tok;
-  const pw = $('#cPw'); pw.innerHTML = ''; (typeof PW !== 'undefined' ? PW.list() : []).forEach(n => { const s = document.createElement('span'); s.className = 'chip pw'; s.textContent = n; pw.append(s); });
+  const pw = $('#cPw'); pw.innerHTML = ''; (typeof PW !== 'undefined' ? PW.list() : []).concat(typeof NUKE !== 'undefined' && NUKE.key && !NUKE.done ? ['Clé de la valise'] : []).forEach(n => { const s = document.createElement('span'); s.className = 'chip pw'; s.textContent = n; pw.append(s); });
   el.classList.toggle('on', curRoom === 'casino' || pw.children.length > 0);
 }
 function updateInv() {
@@ -107,7 +107,6 @@ function updateInv() {
   $('#ivLife').textContent = INV.life + ' ans'; $('#ivLife').className = INV.life < 84 ? 'bad' : '';
   $('#ivHist').textContent = INV.hist ? 'publié' : 'privé'; $('#ivHist').className = INV.hist ? 'bad' : '';
   $('#ivQuoi').textContent = INV.quoi ? 'accordé' : 'révoqué'; $('#ivQuoi').className = INV.quoi ? '' : 'bad';
-  $('#ivNft').textContent = `${INV.nft} · 0,00 €`;
 }
 let toastT = null;
 function toast(title, sub = '', dur = 2.8) { const el = $('#toast'); el.innerHTML = ''; el.append(title); if (sub) { const s = document.createElement('small'); s.textContent = sub; el.append(s); } el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), dur * 1000); }
@@ -160,6 +159,7 @@ function buildFloppy() {
   FL.hit = new THREE.Mesh(new THREE.SphereGeometry(.42, 10, 8), new THREE.MeshBasicMaterial({ visible: false })); g.add(FL.hit);
 }
 function floppySay(text, o = {}) {
+  if (typeof NUKE !== 'undefined' && NUKE.blasting) return false;
   if (SET.talk === 0) return false;
   if (SET.talk === 1 && !o.prio && !o.room) return false;
   text = censor(text);
@@ -269,17 +269,18 @@ const ZONES = [
   ['attente', -6.4, -44.4, 2.4],
   ['roulette', 0, -58.6, 4.2],
   ['course', -7.4, -57.5, 3.4],
-  ['marche_prediction', -6.2, -49.4, 3],
-  ['galerie_nft', 11.4, -65, 3.4],
+  ['bombe', 8.0, -52.2, 3.6],
+  ['clope', 9.6, -60.6, 2.6],
+  ['poster_lol', 8.6, -71.4, 3.0],
   ['visiteur_enfonce', -3.6, -57.5, 2.4],
-  ['joueur', 10.4, -52.2, 2.4],
   ['porte', 0, -70.6, 4.2],
   ['arsenal', -6.8, -79.4, 3.8],
+  ['cle', 6.4, -79.6, 2.6],
   ['bouton_rouge', 0, -101.5, 5.5],
 ];
 function checkZones() {
   if (FL.queue.length || state !== 'play' || cineActive) return;
-  for (const [k, x, z, r] of ZONES) { if (FL.seen.has(k)) continue; if (Math.hypot(P.pos.x - x, P.pos.z - z) < r) { sayOnce(k, T('zone.' + k)); return; } }
+  for (const [k, x, z, r] of ZONES) { if (FL.seen.has(k)) continue; if (Math.hypot(P.pos.x - x, P.pos.z - z) < r) { sayOnce(k, T('zone.' + k)); if (k === 'roulette') sayOnce('rouamelio', T('casino.ameliore')); return; } }
 }
 let curRoom = null; const visited = new Set();
 function zoneId() { const r = roomAt(P.pos.z, P.pos.x); if (r) return r.id; if (P.pos.z > 16 && P.pos.z < 36 && Math.abs(P.pos.x) < 18) return 'parvis'; return 'dehors'; }
@@ -619,7 +620,6 @@ function updateWorld(dt, t) {
   if (EX.globe) EX.globe.rotation.y += dt * .4;
   if (EX.dust) EX.dust.rotation.y += dt * .05;
   if (EX.flames) { EX.flames.forEach(f => { f.scale.set(.15 + Math.random() * .04, .24 + Math.random() * .08, 1); }); EX.candleLight.intensity = 7 + Math.random() * 3; }
-  if (EX.ticker) EX.ticker.offset.x += dt * .035;
   ROU.red = Math.max(0, ROU.red - dt);
   if (EX.bulbs) EX.bulbs.forEach((b, i) => { b.material.emissiveIntensity = ROU.spinning ? ((i + Math.floor(t * 24)) % 4 === 0 ? 4 : .2) : ((i + Math.floor(t * 3)) % 2) ? 2.6 : .3; b.material.emissive.set(ROU.red > 0 ? 0xff2020 : 0xffd060); });
   EX.rings.forEach((r, i) => { r.rotation.z += dt * (i ? -.5 : .4); });
@@ -632,7 +632,7 @@ function updateWorld(dt, t) {
   if (!WS.dead && curOv !== 'ovWs' && started) { WS.t += dt; if (WS.t > 12) setWs(WS.idx + 1); }
   tSlow += dt; tLoad += dt;
   if (tSlow > .35) {
-    tSlow = 0; drawSlots(t);
+    tSlow = 0;
     if (Math.random() < .35 && EX.board.parent) drawBoard();
     if (EX.val.parent) { EX.valHist.push(BUB.alive ? BUB.value * (1 + rand(-.01, .02)) : 0); EX.valHist.shift(); drawVal(); }
     if (curRoom === 'reacteur' || BUB.shown) { $('#bubbleFill').style.width = Math.max(0, BUB.hp) + '%'; if (BUB.alive) $('#bubbleVal').textContent = fmtMd(BUB.value); }
@@ -670,7 +670,7 @@ function loop(now) {
   fireCd -= dt; RAY.want = mouseHeld && ARM.slot === 3 && state === 'play' && !cineActive;
   updateRace(dt); PW.dashCd -= dt;
   updateProj(dt); updateHoles(dt); updateWeapons(dt, now / 1000); updateDebris(dt); updateParts(dt); updateRings(dt);
-  if (started) { updateWorld(dt, t); updatePeople(dt, t); updateFloppy(dt, t); updateComm(dt, t); }
+  if (started) { updateWorld(dt, t); updatePeople(dt, t); updateFloppy(dt, t); updateComm(dt, t); updateInventions(dt, t); }
   scene.userData.sky.material.uniforms.uT.value = t;
   shake *= Math.exp(-dt * 4.2);
   let so = null; if (shake > .01 && !REDUCED) { so = V3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(shake * .12); camera.position.add(so); }

@@ -2,7 +2,7 @@
 import { build } from 'esbuild';
 import fs from 'node:fs';
 
-const PARTS = ['p1_core', 'p2_world', 'p3_rooms', 'p4_game', 'p5_casino', 'p6_head', 'p6_fx', 'p7_comm'];
+const PARTS = ['p1_core', 'p2_world', 'p3_rooms', 'p4_game', 'p5_casino', 'p6_head', 'p6_fx', 'p7_comm', 'p8_inventions'];
 const extra = process.argv.includes('--test') ? ['\n' + fs.readFileSync('test/dbg.js', 'utf8')] : [];
 // Les sources du musée partagent une même portée : on les concatène, puis esbuild empaquette.
 fs.writeFileSync('src/.main.js', PARTS.map(p => fs.readFileSync(`src/${p}.js`, 'utf8')).concat(extra).join('\n'));

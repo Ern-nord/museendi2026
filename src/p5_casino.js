@@ -1,6 +1,6 @@
 
 /* =========================================================
-   CASINO v2 : bonus, roulette, course à l'IA, marché, historique
+   COIN CASINO : bonus, roulette, course à l'IA, historique
    ========================================================= */
 
 /* ---------- bonus (power-ups) ---------- */
@@ -25,7 +25,7 @@ function grantPower(id) {
   if (!id) { const miss = Object.keys(PW.defs).filter(k => !PW.has[k]); if (!miss.length) return null; id = pick(miss); }
   if (PW.has[id]) return null;
   PW.has[id] = true; updateChips(); sfx.jackpot(); flash('#41f0ff', .25, .8);
-  const d = PW.defs[id]; showBanner('Bonus débloqué', d.n, d.d);
+  const d = PW.defs[id]; showBanner('Bonus débloqué', d.n, d.d); if (typeof refreshWheel === 'function') setTimeout(refreshWheel, 2400);
   setTimeout(() => floppySay(T('bonus.' + id), { prio: true }), 1200);
   return id;
 }
@@ -98,11 +98,8 @@ function applyBet(b) {
   updateInv();
 }
 function pickSeg() {
-  const r = Math.random();
-  if (r < .2) return pick([2]);           // perdu
-  if (r < .4) return pick([0, 0, 7]);     // NFT
-  if (r < .66) return pick([1, 1, 6]);    // jetons
-  return pick([3, 4, 5]);                 // bonus
+  const w = SEG.map(s => s.k === 'pw' ? 1.3 : s.k === 'tok' ? (s.v >= 10 ? .6 : 1.1) : .9), tot = w.reduce((a, b) => a + b, 0);
+  let r = Math.random() * tot; for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return i; } return 0;
 }
 async function spinRoulette(b) {
   if (ROU.busy || !EX.disc.parent) return; ROU.busy = true; applyBet(b);
@@ -125,9 +122,8 @@ async function spinRoulette(b) {
   animate(.9, (k, raw) => { EX.disc.material.emissiveIntensity = .45 + Math.sin(raw * 40) * .5 * (1 - raw); });
   addShake(.3); animate(.45, k => { camera.fov = 70 - Math.sin(k * Math.PI) * 7; camera.updateProjectionMatrix(); }, linear);
   if (seg.k === 'lose') { sfx.lose(); ROU.red = 2.2; flash('#ff2040', .25, .7); showBanner('La maison gagne', 'PERDU', censor(`Votre mise (« ${b.t} ») appartient désormais au casino.`), '#ff4d6d'); }
-  else if (seg.k === 'tok') { INV.tok += seg.v; sfx.jackpot(); coinShower(V3(0, 1.4, -60.9), 18 + seg.v * 4); confetti(top, 70); showBanner('Gagné', `+${seg.v} jeton${seg.v > 1 ? 's' : ''}`, 'À rejouer ici, à la Course à l\'IA ou au Marché de Prédiction.', '#ffd400'); }
-  else if (seg.k === 'nft') { const n = awardNFT(seg.rare); sfx.win(); confetti(top, 90); showBanner(seg.rare ? 'NFT rare' : 'NFT de 2021', n, 'Valeur estimée : 0,00 €. Il est accroché dans la galerie, à droite.', '#b45cff'); }
-  else { confetti(top, 110); fireworks(V3(0, 6, -60), 3); const got = grantPower(seg.pw || null); if (!got) { INV.tok += 2; showBanner('Bonus déjà possédé', '+2 jetons', 'Compensation généreuse de la maison.', '#41f0ff'); } }
+  else if (seg.k === 'tok') { INV.tok += seg.v; sfx.jackpot(); coinShower(V3(0, 1.4, -60.9), 18 + seg.v * 4); confetti(top, 70); showBanner('Gagné', `+${seg.v} jeton${seg.v > 1 ? 's' : ''}`, 'À rejouer ici ou à la Course à l\'IA.', '#ffd400'); }
+  else { confetti(top, 110); fireworks(V3(0, 6, -60), 3); const got = grantPower(seg.pw || null); if (!got) { INV.tok += 2; showBanner('Bonus déjà possédé', '+2 jetons', 'Compensation généreuse de la maison.', '#41f0ff'); } else setTimeout(() => { refreshWheel(); sayOnce('rouamelio', T('casino.ameliore')); }, 2400); }
   updateInv();
   await sleep(2.6);
   if (b.id === 'hist') { await camTo(V3(-7.4, 4.2, -63), V3(-12.9, 4.3, -63), 1.6); await sleep(4.2); }
@@ -135,84 +131,6 @@ async function spinRoulette(b) {
   const mk = { cred: 'credits', hist: 'historique', life: 'esperance_de_vie', quoi: 'quoicoubeh', soul: 'ame' }[b.id];
   if (mk) setTimeout(() => floppySay(T('mise.' + mk), { prio: true }), 400);
 }
-const NFT_A = ['Triste', 'Pixelisé', 'Fatigué', 'Incompris', 'Liquide', 'Déprécié', 'Mélancolique', 'Rare'], NFT_N = ['Caillou', 'Singe flou', 'Grenouille', 'Pingouin', 'Fantôme', 'Toast', 'Champignon', 'Cactus'];
-function awardNFT(rare) {
-  INV.nft++; const name = `#${irand(1000, 9999)} ${pick(NFT_N)} ${rare ? 'Légendaire' : pick(NFT_A)}`;
-  const f = EX.nfts.find(x => !x.filled && x.p.parent);
-  if (f) {
-    f.filled = true; const t = f.p.userData.tex, g = t.g, W = t.c.width, H = t.c.height;
-    const pal = [`hsl(${irand(0, 360)},70%,60%)`, `hsl(${irand(0, 360)},60%,35%)`, `hsl(${irand(0, 360)},80%,75%)`, '#111'];
-    g.fillStyle = rare ? '#3a2a00' : '#1a1424'; g.fillRect(0, 0, W, H); const n = 12, s = W * .7 / n, ox = W * .15, oy = H * .08;
-    for (let y = 0; y < n; y++) for (let x = 0; x < n / 2; x++) { if (Math.random() < (Math.abs(x - n / 2) < 4 && y > 1 && y < n - 1 ? .7 : .25)) { g.fillStyle = pick(pal); g.fillRect(ox + x * s, oy + y * s, s, s); g.fillRect(ox + (n - 1 - x) * s, oy + y * s, s, s); } }
-    g.fillStyle = '#fff'; g.fillRect(ox + 3 * s, oy + 4 * s, s, s); g.fillRect(ox + 8 * s, oy + 4 * s, s, s);
-    g.fillStyle = rare ? '#ffd400' : '#e8e2f0'; g.font = `800 ${H * .062}px ${FB}`; g.textAlign = 'center'; g.fillText(name, W / 2, H * .88); g.fillStyle = '#ff4d6d'; g.font = `700 ${H * .05}px ${FM}`; g.fillText('valeur : 0,00 €', W / 2, H * .95);
-    t.needsUpdate = true;
-    const wp = f.p.getWorldPosition(V3()); confetti(wp, 40, 3);
-  }
-  return name;
-}
-
-/* ---------- marché de prédiction ---------- */
-const MARKETS = [
-  { q: 'Le Soleil se lèvera-t-il demain ?', o: 51, n: 49, ro: ['Résolu OUI. Gain : 1,96 jeton, arrondi à 1. Frais de plateforme : 1 jeton. Bilan : zéro. Bravo.', 0], rn: ['Résolu… OUI. Vous avez perdu, mais quelle audace.', -1] },
-  { q: 'Votre ex répondra-t-il à votre message de 2031 ?', o: 1, n: 99, ro: ['Il a répondu « ok ». Le marché considère que ça compte. Vous gagnez 5 jetons !', 5], rn: ['Résolu NON. Évidemment. Gain : 1 jeton.', 1] },
-  { q: 'La Bulle IA éclatera-t-elle cette année ?', o: 3, n: 97, ro: ["Pari enregistré. Résolution : dès que quelqu'un s'en charge. Salle 4, à tout hasard.", 0], rn: ['Résolu NON par un comité indépendant composé de la Bulle elle-même. Gain : 1 jeton.', 1] },
-  { q: 'Flopy a-t-il vraiment six doigts ?', o: 72, n: 28, ro: ['Résolu OUI. Flopy a compté lui-même. Six. Comme tout le monde. Gain : 1 jeton.', 1], rn: ['Flopy est vexé. Pari annulé, jeton confisqué.', -1] },
-  { q: 'Ce pari est-il un bon investissement ?', o: 50, n: 50, ro: ['Non.', -1], rn: ['Non plus.', -1] },
-  { q: 'Le musée sera-t-il détruit avant la fin de votre visite ?', o: 99, n: 1, ro: ['Résolution en attente. Le marché vous encourage à… accélérer les choses.', 0], rn: ['Courageux. Résolution en attente. Le marché ricane.', 0] },
-  { q: 'Le prochain jeu très attendu sortira-t-il avant 2047 ?', o: 4, n: 96, ro: ['Repoussé à 2048. Perdu.', -1], rn: ['Résolu NON. Gain : 1 jeton et une profonde tristesse.', 1] },
-  { q: 'Une IA gagnera-t-elle la Course à l\'IA ?', o: 100, n: 0, ro: ['Résolu OUI. Toutes les concurrentes sont des IA. Gain : 1 jeton, et un sentiment de vide.', 1], rn: ['Pari rejeté : même le marché a des limites.', 0] },
-  { q: 'Votre plante survivra-t-elle à la semaine ?', o: 12, n: 88, ro: ['Elle a survécu ! Elle était en plastique. Gain : 4 jetons.', 4], rn: ['Résolu NON. Paix à ses feuilles. Gain : 1 jeton.', 1] },
-];
-const MK = { cards: [], raf: 0 };
-function openMarket() {
-  openOv('ovMk'); $('#mkTok').textContent = INV.tok;
-  const tk = $('#mkTick'); tk.textContent = MARKETS.map(m => `${m.q}  OUI ${m.o}¢ · NON ${m.n}¢`).join('     ◆     ');
-  const L = $('#mkList'); L.innerHTML = ''; MK.cards = [];
-  [...MARKETS].sort(() => Math.random() - .5).slice(0, 4).forEach((m, i) => mkCard(L, m, i));
-  cancelAnimationFrame(MK.raf); let last = 0;
-  const tick = (now) => { if (curOv !== 'ovMk') return; MK.raf = requestAnimationFrame(tick); if (now - last < 90) return; last = now; MK.cards.forEach(mkDraw); };
-  MK.raf = requestAnimationFrame(tick);
-}
-function mkCard(L, m, i) {
-  const c = document.createElement('div'); c.className = 'mcard'; c.style.animationDelay = i * .08 + 's';
-  c.innerHTML = '<div class="face front"><p class="q"></p><canvas width="360" height="90"></canvas><div class="mbtns"><button type="button" class="oui"><b>OUI</b><span></span></button><button type="button" class="non"><b>NON</b><span></span></button></div></div><div class="face back"><div class="flick">…</div><p class="res"></p><div class="gain"></div><button type="button" class="again">Nouveau marché</button></div>';
-  c.querySelector('.q').textContent = m.q;
-  const st = { m, c, cv: c.querySelector('canvas'), hist: Array.from({ length: 50 }, () => m.o), v: m.o };
-  for (let k = 0; k < 50; k++) st.hist[k] = clamp(m.o + Math.sin(k * .4) * 6 + rand(-4, 4), 1, 99);
-  c.querySelector('.oui').onclick = () => mkBet(st, 'oui'); c.querySelector('.non').onclick = () => mkBet(st, 'non');
-  c.querySelector('.again').onclick = () => { const nm = pick(MARKETS.filter(x => !MK.cards.some(s => s.m === x))) || pick(MARKETS); const nc = document.createElement('div'); c.replaceWith(nc); MK.cards.splice(MK.cards.indexOf(st), 1); mkCard({ append: el => nc.replaceWith(el) }, nm, 0); };
-  L.append(c); MK.cards.push(st); mkDraw(st);
-}
-function mkDraw(st) {
-  if (st.c.classList.contains('flip')) return;
-  st.v = clamp(st.v + rand(-2.2, 2.2) + (st.m.o - st.v) * .08, 1, 99); st.hist.push(st.v); st.hist.shift();
-  const g = st.cv.getContext('2d'), W = st.cv.width, H = st.cv.height; g.clearRect(0, 0, W, H);
-  const up = st.hist[st.hist.length - 1] >= st.hist[0]; const col = up ? '#4dffa0' : '#ff4d6d';
-  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, up ? 'rgba(77,255,160,.35)' : 'rgba(255,77,109,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-  g.beginPath(); st.hist.forEach((v, i) => { const x = i / (st.hist.length - 1) * W, y = H - 6 - v / 100 * (H - 12); i ? g.lineTo(x, y) : g.moveTo(x, y); });
-  g.strokeStyle = col; g.lineWidth = 3; g.stroke(); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fillStyle = gr; g.fill();
-  const lv = st.hist[st.hist.length - 1]; g.fillStyle = col; g.beginPath(); g.arc(W - 4, H - 6 - lv / 100 * (H - 12), 5, 0, 7); g.fill();
-  const o = Math.round(lv); st.c.querySelector('.oui span').textContent = o + '¢'; st.c.querySelector('.non span').textContent = (100 - o) + '¢';
-}
-async function mkBet(st, side) {
-  if (INV.tok <= 0) { sfx.no(); st.c.classList.remove('nope'); void st.c.offsetWidth; st.c.classList.add('nope'); showBanner('Marché', 'Plus de jetons', 'Passez à la roulette : elle accepte d\'autres monnaies, plus intimes.', '#ff4d6d'); return; }
-  INV.tok -= 1; updateInv(); $('#mkTok').textContent = INV.tok; sfx.coin();
-  const [text, gain] = side === 'oui' ? st.m.ro : st.m.rn;
-  st.c.classList.add('flip'); const fl = st.c.querySelector('.flick'), res = st.c.querySelector('.res'), gn = st.c.querySelector('.gain'); res.textContent = ''; gn.textContent = ''; gn.className = 'gain';
-  for (let i = 0; i < 16; i++) { fl.textContent = i % 2 ? 'OUI' : 'NON'; fl.className = 'flick ' + (i % 2 ? 'y' : 'n'); tone(600 + i * 40, .03, 'square', .04); await rsleep(.06 + i * .012); }
-  fl.textContent = 'RÉSOLU'; fl.className = 'flick done';
-  res.textContent = text;
-  if (gain >= 0) INV.tok += 1 + gain;
-  updateInv(); $('#mkTok').textContent = INV.tok;
-  if (gain > 0) { gn.textContent = `+${gain} jeton${gain > 1 ? 's' : ''}`; gn.classList.add('win'); sfx.jackpot(); domConfetti(st.c); }
-  else if (gain === 0) { gn.textContent = 'Mise remboursée'; gn.classList.add('meh'); sfx.chime(2); }
-  else { gn.textContent = 'Jeton perdu'; gn.classList.add('lose'); sfx.lose(); }
-}
-function domConfetti(el) {
-  for (let i = 0; i < 26; i++) { const s = document.createElement('i'); s.className = 'conf'; s.style.left = rand(5, 95) + '%'; s.style.background = pick(['#ff3fb4', '#41f0ff', '#ffd400', '#5dff7a', '#fff']); s.style.animationDelay = rand(0, .3) + 's'; s.style.setProperty('--dx', rand(-60, 60) + 'px'); el.append(s); setTimeout(() => s.remove(), 1800); }
-}
-
 /* ---------- historique de navigation (grand écran du casino) ---------- */
 const HIST2018 = [
   ['23:41', 'Comment faire un fidget spinner maison', 'tutos-bricolage.fr', '#ff8a2a'],

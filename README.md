@@ -4,7 +4,11 @@ Un musée 3D satirique, « entièrement généré par IA », à visiter dans le 
 
 - **Salle 1 · Histoire de l'IA** : la cage GPT‑3.5, l'autel Will Smith et le monolithe de Clawd.
 - **Salle 2 · Communication du Futur** : du QR code en pierre au **pair‑à‑pair**. Votre téléphone y devient une manette de Snake.
-- **Salle 3 · Casinoo** : une roulette, un marché de prédiction et une course de chevaux‑IA.
+- **Salle 3 · Les Pires Inventions de l'Humanité**, choisies par une IA qui ne comprend pas pourquoi on les a inventées :
+  - la bombe atomique et sa valise nucléaire, fermée à clé (la clé est cachée dans le réacteur) ;
+  - un paquet de cigarettes ;
+  - une vieille affiche de League of Legends dont un coin se décolle ;
+  - le casino : une roulette, où chaque bonus gagné disparaît de la roue, et une course de chevaux‑IA.
 - **Le Cœur du Réacteur** : on y entre par injection de prompt, on y détruit le musée, puis on appuie sur `rm -rf /`.
 
 Flopy, la disquette mascotte à six doigts, vous suit partout et commente ce que vous voyez.
@@ -143,15 +147,17 @@ Toutes les phrases de Flopy sont dans `src/flopy.txt`, au format `clé = texte`.
 ## Organisation du code
 
 ```
-public/            fichiers statiques copiés tels quels (index.html, médias)
+public/            fichiers statiques copiés tels quels (index.html, médias ;
+                   l'affiche de la salle 3 se place dans public/media/poster-lol.jpg)
 src/p1_core.js     moteur : rendu Three.js, sons, destruction, particules
 src/p2_world.js    salles, murs, extérieur, personnages
-src/p3_rooms.js    salle 1, casino, réacteur
+src/p3_rooms.js    salle 1, coin casino, réacteur
 src/p4_game.js     joueur, Flopy, interactions, boucle de jeu
-src/p5_casino.js   roulette, marchés, course de chevaux‑IA, bonus
+src/p5_casino.js   roulette, course de chevaux‑IA, bonus
 src/p6_head.js     arsenal et armes
 src/p6_fx.js       explosions, finale
 src/p7_comm.js     salle 2 : télé P2P (hôte PeerJS), Snake, stands
+src/p8_inventions.js salle 3 : bombe, valise et clé, cigarettes, affiche
 src/manette/       page téléphone : manette, messages, photos (client PeerJS)
 src/flopy.txt      répliques de Flopy
 build.mjs          construction (esbuild) vers dist/

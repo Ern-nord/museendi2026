@@ -24,7 +24,7 @@ function buildComm() {
   floor(r); sideWalls(r); ceiling(r); boundary(-30, R.histoire, r);
   roomLight(-7, 6.6, -33.5, 0xffe2c0, 46, 15); roomLight(8, 6.6, -34, 0xffd6a8, 46, 15); roomLight(8, 6.6, -42.6, 0xb0ccff, 44, 14); roomLight(-4, 7, -42.4, 0xff9ae0, 32, 14);
   wallPanel(0, 6.2, -30.27, Math.PI, 8.4, 1.4, signDraw({ bg: '#0b1024', fg: '#bfe4ff', title: 'DE LA PIERRE AU PAIR-À-PAIR', sub: '4 000 ans de communication · 0 serveur', border: '#41f0ff', glow: '#41f0ff' }), { glow: .9, name: 'titre-salle-2' });
-  wallPanel(0, 6.2, -45.73, 0, 7, 1.2, signDraw({ bg: '#14031a', fg: '#ff7ad1', title: 'SALLE 3 → CASINOO', sub: 'connexion recommandée : chanceuse', border: '#ff3fb4', glow: '#ff3fb4' }), { glow: .9, name: 'panneau-salle-3' });
+  wallPanel(0, 6.2, -45.73, 0, 7, 1.2, signDraw({ bg: '#14031a', fg: '#ff7ad1', title: 'SALLE 3 → PIRES INVENTIONS', sub: "sélectionnées par une IA perplexe", border: '#ff3fb4', glow: '#ff3fb4' }), { glow: .9, name: 'panneau-salle-3' });
   buildTV(); buildStoneQR(); buildPigeon(); buildModem(); buildBluetooth(); buildSwarm(); buildGallery();
   human({ x: -6.4, z: -44.4, ry: .5, v: 'tpose', name: 'visiteur-en-attente-de-connexion' });
   human({ x: -8.2, z: -36.6, ry: -Math.PI / 2, v: 'normal', shirt: 0x1f8a8a, name: 'telespectateur' });
