@@ -1,8 +1,10 @@
 # Musée des Réussites de l'Humanité · 2046
 
-**Site en ligne : https://eaemusee.vercel.app**
-**Dépôt : https://github.com/Ern-nord/museendi2026**
-**Équipe : Arthur, Ernest et Eliott**
+## 👉 [**Visiter le musée : https://eaemusee.vercel.app**](https://eaemusee.vercel.app)
+
+> Aucune installation : ouvrez le lien dans Chrome ou Edge sur un ordinateur. Pour la salle 2, gardez un téléphone sur le même Wi‑Fi.
+
+**Équipe : Arthur, Ernest et Eliott** · Nuit de l'Info 2026
 
 De retour de 2046, nous avons ouvert le musée des réussites de l'humanité de 2006 à 2046. C'est un musée en 3D, à visiter directement dans le navigateur, sans installation, au clavier et à la souris (ou au doigt sur mobile). Flopy, une disquette mascotte à six doigts, guide la visite et commente les œuvres.
 
@@ -229,47 +231,10 @@ Le coup de grâce, `rm -rf /`, déclenche une réaction en chaîne qui supprime 
 
 ---
 
-## Lancer le projet
-
-```bash
-npm install
-npm run build          # produit dist/ (site statique)
-npx serve dist         # ou n'importe quel serveur statique
-```
-
-Le téléphone doit pouvoir joindre la page, et WebRTC demande HTTPS hors de `localhost`. Pour tester avec un vrai téléphone, le plus simple est donc d'utiliser le déploiement Vercel.
-
-### Déploiement sur Vercel
-
-1. Importez le dépôt GitHub dans Vercel (*Add New → Project*).
-2. Vercel lit `vercel.json` : `npm ci`, `npm run build`, puis il publie le dossier `dist/`. Aucun réglage ni variable d'environnement n'est nécessaire.
-3. Ouvrez l'URL de production sur le PC, allez en salle 2, puis appuyez sur **E** face à la télé.
-
-### Commandes du musée
-
-| Touche | Action |
-|---|---|
-| ZQSD / WASD | Se déplacer |
-| Souris | Regarder |
-| E / clic | Interagir |
-| Espace | Sauter (double saut une fois gagné à la roulette) |
-| C | Dash (une fois gagné à la roulette) |
-| Échap | Paramètres, dont la fréquence de parole de Flopy |
-| H | Aide |
-
-Sur la télé, les flèches du clavier permettent aussi de jouer sans téléphone.
-
-### Modifier les répliques de Flopy
-
-Toutes les phrases de Flopy sont dans `src/flopy.txt`, au format `clé = texte`. Quand une clé est répétée, Flopy choisit une des versions au hasard.
-
----
-
 ## Organisation du code
 
 ```
-public/            fichiers statiques copiés tels quels (index.html, médias ;
-                   l'affiche de la salle 3 se place dans public/media/poster-lol.jpg)
+public/            fichiers statiques (index.html, médias, page des créateurs)
 src/p1_core.js     moteur : rendu Three.js, sons, destruction, particules
 src/p2_world.js    salles, murs, extérieur, personnages
 src/p3_rooms.js    hall, salle 1, salle 3 (décor), réacteur
@@ -281,6 +246,7 @@ src/p7_comm.js     salle 2 : télé P2P (hôte PeerJS), Snake, stands
 src/p8_inventions.js salle 3 : bombe, valise et clé, cigarettes, affiche
 src/manette/       page téléphone : manette, messages, photos (client PeerJS)
 src/flopy.txt      répliques de Flopy
+src/poster-lol.jpg affiche de la salle 3
 build.mjs          construction (esbuild) vers dist/
 vercel.json        construction et en‑têtes de sécurité pour Vercel
 ```

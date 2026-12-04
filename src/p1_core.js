@@ -4,6 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import FLOPY_DEFAULT from './flopy.txt';
+import POSTER_URL from './poster-lol.jpg'; // intégrée au paquet : aucune requête à part
 import { Peer } from 'peerjs';
 import qrcode from 'qrcode-generator';
 

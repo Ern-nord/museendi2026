@@ -215,7 +215,7 @@ function buildPoster() {
   const ph = posterPlaceholder();
   const pmat = new THREE.MeshStandardMaterial({ map: ph, roughness: .85, emissive: 0xffffff, emissiveMap: ph, emissiveIntensity: .12 });
   const poster = new THREE.Mesh(geo, pmat); g.add(poster); INVX.poster = poster;
-  new THREE.TextureLoader().load('media/poster-lol.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; pmat.map = t; pmat.emissiveMap = t; pmat.needsUpdate = true; }, undefined, () => { });
+  new THREE.TextureLoader().load(POSTER_URL, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; pmat.map = t; pmat.emissiveMap = t; pmat.needsUpdate = true; }, undefined, () => { });
   // le coin décollé : triangle replié autour de la diagonale
   const d = c / Math.SQRT2; const fg = new THREE.BufferGeometry();
   fg.setAttribute('position', new THREE.Float32BufferAttribute([-d, 0, 0, d, 0, 0, 0, d, 0], 3)); fg.computeVertexNormals();

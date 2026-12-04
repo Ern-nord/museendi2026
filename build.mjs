@@ -9,7 +9,7 @@ fs.writeFileSync('src/.main.js', PARTS.map(p => fs.readFileSync(`src/${p}.js`, '
 fs.rmSync('dist', { recursive: true, force: true });
 fs.cpSync('public', 'dist', { recursive: true });
 const common = { bundle: true, format: 'esm', minify: true, target: 'es2020', legalComments: 'none', logLevel: 'warning' };
-await build({ ...common, entryPoints: ['src/.main.js'], outfile: 'dist/game.js', loader: { '.txt': 'text' } });
+await build({ ...common, entryPoints: ['src/.main.js'], outfile: 'dist/game.js', loader: { '.txt': 'text', '.jpg': 'dataurl' } });
 await build({ ...common, entryPoints: ['src/manette/manette.js'], outfile: 'dist/manette/manette.js' });
 fs.copyFileSync('src/manette/index.html', 'dist/manette/index.html');
 fs.copyFileSync('src/flopy.txt', 'dist/flopy.txt');
